@@ -34,6 +34,9 @@ final class UINode {
   var placeholder: String? { nonEmpty(attributes["placeholderValue"]) }
   var isEnabled: Bool { attributes["isEnabled"] as? String != "0" }
   var isFocused: Bool { attributes["isFocused"] as? String == "1" }
+  var isSelected: Bool? {
+    switch attributes["isSelected"] as? String { case "1": return true; case "0": return false; default: return nil }
+  }
 
   var rect: CGRect {
     let r = attributes["rect"] as? [String: Any] ?? [:]
@@ -138,6 +141,18 @@ enum SprintTargetAdmission {
       abs(frame.width - stored.rect.width) < 0.5,
       abs(frame.height - stored.rect.height) < 0.5 else { return "Target moved; observe again" }
     return nil
+  }
+}
+
+enum SemanticActivationAdmission {
+  /// First capability trial is deliberately limited to reversible Clock tabs.
+  static func refusal(bundle: String?, age: Double, stored: UINode, current: UINode, screen: CGSize) -> String? {
+    guard bundle == "com.apple.mobiletimer", age.isFinite, age >= 0, age < 5,
+      stored.pid > 0, ["XCUIElementTypeButton", "XCUIElementTypeTab"].contains(stored.type),
+      ["World Clock", "Stopwatch"].contains(stored.label ?? "") else {
+      return "Activation probe requires a fresh, reversible Clock tab"
+    }
+    return SprintTargetAdmission.refusal(stored: stored, current: current, screen: screen)
   }
 }
 

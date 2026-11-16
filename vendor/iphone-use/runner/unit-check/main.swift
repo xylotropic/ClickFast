@@ -931,6 +931,40 @@ do {
   }
 }
 
+// The semantic activation trial cannot reach settings, data controls or stale tabs.
+do {
+  func selected(_ value: String?) -> Bool? {
+    UINode(raw: value.map { ["isSelected": $0] } ?? [:], parent: nil, pid: 3).isSelected
+  }
+  check(selected("1") == true, "Fresh AX selected state preserves true")
+  check(selected("0") == false, "Fresh AX selected state preserves false")
+  check(selected(nil) == nil, "Missing selected state stays unknown")
+  check(selected("invalid") == nil, "Invalid selected state stays unknown")
+}
+
+do {
+  func tab(_ label: String = "Stopwatch", type: String = "Button", x: Double = 10) -> UINode {
+    UINode(raw: ["type": "XCUIElementType" + type, "label": label,
+      "isEnabled": "1", "rect": ["x": x, "y": 700, "width": 50, "height": 40]], parent: nil, pid: 3)
+  }
+  let stored = tab(), screen = CGSize(width: 400, height: 800)
+  func refused(bundle: String? = "com.apple.mobiletimer", age: Double = 0.1,
+               initial: UINode? = nil, current: UINode? = nil) -> Bool {
+    SemanticActivationAdmission.refusal(bundle: bundle, age: age, stored: initial ?? stored,
+      current: current ?? stored, screen: screen) != nil
+  }
+  check(!refused(), "Semantic trial admits the fresh reversible Clock tab")
+  check(refused(bundle: "com.apple.Preferences"), "Semantic trial refuses another app")
+  check(refused(bundle: nil), "Semantic trial refuses unknown app")
+  for age in [-1.0, 5.0, Double.nan, Double.infinity] {
+    check(refused(age: age), "Semantic trial refuses invalid or expired age")
+  }
+  check(refused(initial: tab("Start"), current: tab("Start")), "Semantic trial refuses starting the stopwatch")
+  check(refused(initial: tab(type: "Switch"), current: tab(type: "Switch")), "Semantic trial refuses another control type")
+  check(refused(current: tab(x: 20)), "Semantic trial refuses a moved tab")
+  check(refused(current: tab("World Clock")), "Semantic trial refuses changed tab meaning")
+}
+
 // Sprint protected-target cases. Uses the real admission helper, without device input.
 do {
   func target(_ x: Double = 10, label: String = "Continue", enabled: Bool = true, pid: Int32 = 3) -> UINode {

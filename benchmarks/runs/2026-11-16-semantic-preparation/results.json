@@ -1,0 +1,40 @@
+{
+  "scope": "Offline preparation only. No phone input, installation or speed measurement.",
+  "time": "2026-11-16T07:56:56.455Z",
+  "source_base_commit": "f0161484d52fc435fa4b325aa3b61c6a06cd5533",
+  "source_sha256": {
+    "scripts/experiments/benchmark-semantic-activation.mjs": "fff24f42ca7baa52be012c37df5f65b03431928f5a31d0e07cebe2171fa68d0d",
+    "vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/IPURBridge.m": "2dc33be38e321740a2b18826279c086000b818c35adeaa864c70193f704e2e71",
+    "vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/IPURBridge.h": "35291be7b4b467e13cd10c8409204a08dc3a073f2ed5fd91a19ba2481dcd0f08",
+    "vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/IPURSemanticActivation.h": "b749ecc310874a65d5090f492218d3c21e49d3402620bb5a0e84d02f7350a633",
+    "vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/RunnerTests.swift": "76bda6d0264e2b7b3def346a04d82fa00bb8a81bcf04849c3eb2dbe4785658fa",
+    "vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/RunnerElements.swift": "d4ceb707cd3beb2d7c6b662dc4e5895e7925d4cfed07f3d0a19198250b0a32ea",
+    "vendor/iphone-use/runner/unit-check/semantic-activation.m": "8dbcae741c19768fe0738c9d6520751df804ba7ea79b45752c1e9be57deb707c",
+    "vendor/iphone-use/runner/unit-check/main.swift": "0d715f4b9e71e0be06123bf585f6691ec5108ef853deb2b977928495db1051f6",
+    "vendor/iphone-use/runner/unit-check.sh": "611bc4d05d06e7c2f3ea8a97ddae77d1a8dc2406a02cf9703485d61716ed8810"
+  },
+  "checks": {
+    "host_tests": 137,
+    "native_checks": 326,
+    "existing_dispatch_cases": 12,
+    "semantic_mock_cases": 11,
+    "unsigned_ios_build": true,
+    "signed_ios_build": true,
+    "strict_signature": true
+  },
+  "candidate": {
+    "binary_sha256": "fd0ee039d535e91b4b34994a9810f110a7d8bceec67555c4fa90eccb5ab79615",
+    "bundle_file_manifest_sha256": "e058dc02c53c75f54eb5706d8e7e51b19d1f006d4f686aa61cf559982ce4ca7a"
+  },
+  "deployment": {
+    "installed": false,
+    "current_runner_replaced": false,
+    "physical_trials": 0,
+    "default_probe_enabled": false
+  },
+  "limitations": [
+    "Mock outcomes prove dispatch guards, not physical action support.",
+    "Activation identifier2010 is simulator-derived; physical behavior remains unproven.",
+    "No general app, latency, touch-blocking or Mirroring claim."
+  ]
+}

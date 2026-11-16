@@ -10,6 +10,7 @@
 #import "IPURBridge.h"
 #import "IPURGeometry.h"
 #import "IPURImageCodec.h"
+#import "IPURSemanticActivation.h"
 
 #import <ImageIO/ImageIO.h>
 #import <dlfcn.h>
@@ -167,6 +168,11 @@ static void IPURNoopVoidMethod(Class cls, NSString *selectorName, NSMutableArray
 + (nullable id)axClient
 {
   return IPURObject(XCUIDevice.sharedDevice, @"accessibilityInterface");
+}
+
++ (NSDictionary<NSString *, id> *)semanticActivationProbeForElement:(id)element pid:(int)pid point:(CGPoint)point
+{
+  return IPURSemanticActivate(NSClassFromString(@"XCUIAccessibilityAction"), [self axClient], element, pid, point);
 }
 
 + (nullable NSString *)limitAccessibilityTimeout:(double)seconds
@@ -639,6 +645,9 @@ static NSMutableDictionary *IPURSerialize(
   node[@"placeholderValue"] = placeholder ?: (id)NSNull.null;
   node[@"rect"] = IPURRect(snapshot);
   node[@"isEnabled"] = IPURBoolString(snapshot, @"enabled", YES);
+  // The attribute is already requested. Preserve unknown instead of reporting false.
+  id selected = IPURKVC(snapshot, @"selected");
+  if ([selected isKindOfClass:NSNumber.class]) node[@"isSelected"] = [selected boolValue] ? @"1" : @"0";
   // hasFocus is the focus engine's (tvOS-style) flag; a text field holding the keyboard reports
   // only hasKeyboardFocus (hardware: Settings' search field, iOS 27).
   BOOL focused = [IPURKVC(snapshot, @"hasFocus") boolValue] || [IPURKVC(snapshot, @"hasKeyboardFocus") boolValue];

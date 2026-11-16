@@ -50,6 +50,11 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 /// `XCUIDevice.sharedDevice.accessibilityInterface` (XCAXClient_iOS), or nil.
 + (nullable id)axClient;
 
+/// Development-only activation capability trial, never selected by ordinary tap input.
+/// "acknowledged" is not verified UI completion; errors after dispatch remain unknown.
++ (NSDictionary<NSString *, id> *)semanticActivationProbeForElement:(id)element pid:(int)pid point:(CGPoint)point
+  NS_SWIFT_NAME(semanticActivationProbe(element:pid:point:));
+
 /// Pids of the applications the AX client reports as active.
 + (NSArray<NSNumber *> *)activeApplicationPIDs;
 

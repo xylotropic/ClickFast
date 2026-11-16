@@ -30,7 +30,26 @@ id action = [[NSClassFromString(@"XCUIAccessibilityAction") alloc] initWithAXAct
 BOOL acknowledged = [axClient performAction:action onElement:retainedAXElement value:nil error:&error];
 ```
 
-This sketch documents the contract; it is not compiled implementation or a proven real-device operation. Ordinary App Store app coverage, entitlement restrictions, `nil` value acceptance on the phone, precise cancellation behavior, and speed are unresolved. The examined sources justify no claim that this bypasses the measured synthesized-touch service overhead. [A], [B], [C], [D], [E]
+At the audited revision this sketch was not implemented. The later candidate below compiles, but remains untested on the phone. Ordinary App Store app coverage, entitlement restrictions, `nil` value acceptance on the phone, precise cancellation behavior, and speed are unresolved. The examined sources justify no claim that this bypasses the measured synthesized-touch service overhead. [A], [B], [C], [D], [E]
+
+## Prepared candidate, disabled by default
+
+The dispatcher in [IPURSemanticActivation.h](../vendor/iphone-use/runner/IPhoneUseRunner/IPhoneUseRunnerUITests/IPURSemanticActivation.h) now checks the loaded initializer, action getter, client, hit-test and PID method signatures before dispatch. It requires the exact current hit-tested element and matching process. An error or exception after invocation stays `unknown`; an acknowledgement does not become a completion receipt. There is no touch fallback.
+
+The native development route requires `IPU_SEMANTIC_PROBE=1`. Ordinary setup does not set it, ordinary taps do not select it, and MCP exposes no semantic action. The first trial accepts only portrait iOS 26.5, refs younger than five seconds, and the reversible World Clock / Stopwatch tabs in Clock. Disabled routes and unknown action paths are refused. The phone's installed runner has not been replaced for this experiment.
+
+Fresh Sprint observations can include `selected` from the already-requested AX attribute. Missing or invalid selection data stays unknown. The trial requires the selected tab **and unique page content** in fresh AX, then fresh accurate OCR with reuse disabled, then another AX check. It does not infer success from a receipt, a persistent tab label, or unchanged app identity.
+
+After archiving the current signed runner, installing and verifying the candidate on an unlocked phone, and launching a dedicated development session with the flag:
+
+```sh
+node scripts/experiments/benchmark-semantic-activation.mjs capability
+node scripts/experiments/benchmark-semantic-activation.mjs compare 30
+```
+
+The second command first repeats the single capability trial, then allows thirty balanced semantic/touch pairs only if it passes. Both modes use the same recorder and independent verifiers. Reset and launch times are separate. Every attempt remains in the report; any uncertain delivery or failed verification stops later trials. Recordings and screen text stay private. Local source hashes alone do not prove installed-build identity.
+
+Mac checks exercise eleven actual-dispatcher mock cases, including wrong integer/object ABI, missing support, changed PID, a covered target and uncertain replies. The Swift checks cover admission, selection truth/false/unknown and existing control logic. These are software checks, not device support or performance results. See [preparation evidence](../benchmarks/runs/2026-11-16-semantic-preparation/results.json).
 
 ## Falsifiable physical experiment (not performed)
 

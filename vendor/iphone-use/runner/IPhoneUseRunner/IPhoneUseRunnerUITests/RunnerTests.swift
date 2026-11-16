@@ -342,6 +342,11 @@ final class RunnerTests: XCTestCase {
   }
 
   func route(_ request: HTTPRequest) throws -> HTTPResponse {
+    if request.path == "/sprint/activation-probe", request.method == "GET",
+      ProcessInfo.processInfo.environment["IPU_SEMANTIC_PROBE"] == "1" {
+      return .value(["development": true, "os": Self.systemVersion, "scope": "Clock tabs only",
+        "action_number": 2010, "mapping": "simulator-derived; physical support unproven"])
+    }
     // Development-only shared-display experiment. Normal actions and captures
     // remain on their existing display; a probe never changes their routing.
     if request.path == "/sprint/display-probe", ["GET", "POST"].contains(request.method),
@@ -1210,6 +1215,7 @@ extension RunnerTests {
                  "width": node.rect.width, "height": node.rect.height],
         "enabled": node.isEnabled, "focused": node.isFocused]
       if let identifier = node.identifier { row["identifier"] = identifier }
+      if let selected = node.isSelected { row["selected"] = selected }
       if let placeholder = node.placeholder, kind != "SecureTextField" { row["placeholder"] = placeholder }
       if let value = node.value, kind != "SecureTextField" { row["value"] = value }
       if actionable.contains(kind), node.isEnabled, node.axElement != nil, sprintIDs.count < 250 {
@@ -1236,7 +1242,9 @@ extension RunnerTests {
     let allowed: Set<String> = ["/tap", "/type", "/swipe", "/scroll", "/longpress", "/home",
       "/launch", "/wda/keys", "/wda/keyboard/dismiss", "/alert", "/sprint/key-burst", "/sprint/enter-text"]
     let elementClick = path.hasPrefix("/element/") && path.hasSuffix("/click")
-    guard allowed.contains(path) || elementClick else {
+    let semanticProbe = path == "/sprint/activation-probe" &&
+      ProcessInfo.processInfo.environment["IPU_SEMANTIC_PROBE"] == "1"
+    guard allowed.contains(path) || elementClick || semanticProbe else {
       throw RunnerError.invalidArgument("unsupported Sprint action path")
     }
     if path != "/home" && path != "/launch" {
@@ -1249,6 +1257,25 @@ extension RunnerTests {
     var clickPoint: CGPoint?
     var keyPoints: [NSValue]?
     var textTarget: (String, UINode, String)?
+    var semanticTarget: (AnyObject, CGPoint)?
+    if semanticProbe {
+      guard Self.systemVersion == "26.5", IPURBridge.freshInterfaceOrientation() == 1,
+        body["observe"] as? Bool != true,
+        let payload = body["body"] as? [String: Any], let id = payload["id"] as? String,
+        sprintIDs.contains(id), let stored = elements.node(id), stored.axElement != nil else {
+        throw RunnerError.invalidArgument("Activation probe requires the measured OS, portrait and a current tab ref")
+      }
+      let current = try freshNode(id)
+      if let refusal = SemanticActivationAdmission.refusal(bundle: foreground().bundleID,
+        age: ProcessInfo.processInfo.systemUptime - sprintCapturedAt,
+        stored: stored, current: current, screen: windowSizePoints()) { throw RunnerError.failed(refusal) }
+      guard let element = current.axElement else { throw RunnerError.staleElement(id) }
+      IPURBridge.invalidateRequestCache()
+      guard lockedOnMain() == false, foreground().pid == sprintPID else {
+        throw RunnerError.failed("App or lock changed before activation probe; no input sent")
+      }
+      semanticTarget = (element, current.center)
+    }
     if path == "/sprint/enter-text" {
       let payload = body["body"] as? [String: Any] ?? [:]
       guard let id = payload["id"] as? String, sprintIDs.contains(id), let stored = elements.node(id), stored.axElement != nil,
@@ -1295,10 +1322,16 @@ extension RunnerTests {
     let payload = body["body"] as? [String: Any] ?? [:]
     let forwarded = HTTPRequest(method: "POST", path: path, query: [:], headers: [:],
       body: try JSONSerialization.data(withJSONObject: payload))
-    if KeepAwake.isInput(path) { keepAwake.noteCommand() }
+    if KeepAwake.isInput(path) || semanticProbe { keepAwake.noteCommand() }
     delivery = "unknown"
     let action: HTTPResponse
-    if let (id, stored, text) = textTarget {
+    if let (element, point) = semanticTarget {
+      let report = IPURBridge.semanticActivationProbe(element: element, pid: sprintPID, point: point)
+      // Acknowledgement grants no completion verdict. The experiment must read the UI again.
+      let attempted = report["attempted"] as? Bool == true
+      return .value(report, headers: ["X-Sprint-Delivery": attempted ? "unknown" : "not_sent",
+        "X-Sprint-Input-Count": attempted ? "1" : "0"])
+    } else if let (id, stored, text) = textTarget {
       var current = try freshNode(id)
       if !current.isFocused {
         inputCount += 1
