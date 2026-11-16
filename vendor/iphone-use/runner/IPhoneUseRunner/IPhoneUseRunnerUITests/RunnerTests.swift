@@ -26,6 +26,7 @@ final class RunnerTests: XCTestCase {
   var sprintIDs = Set<String>()
   var sprintMediaJobs: [String: [String: Any]] = [:]
   var sprintMediaAuthorizationRequested = false
+  var sharedDisplayProbe: (snapshot: String, id: UInt64, pid: Int32, at: TimeInterval, size: CGSize)?
   let dashboard = SprintDashboard()
 
   var server: RunnerHTTPServer?
@@ -92,6 +93,9 @@ final class RunnerTests: XCTestCase {
   func testServe() throws {
     let patched = IPURBridge.installQuiescenceBypass()
     NSLog("ipu-runner: quiescence bypass installed on %@", patched.joined(separator: ", "))
+    if let failure = IPURBridge.limitAccessibilityTimeout(2) {
+      NSLog("ipu-runner: AX timeout configuration: %@", failure)
+    }
     NSLog("ipu-runner: private AX client %@, event synthesis %@",
           IPURBridge.axClient() == nil ? "MISSING" : "available",
           IPURBridge.eventSynthesisAvailable() ? "available" : "MISSING")
@@ -259,7 +263,8 @@ final class RunnerTests: XCTestCase {
     let synthesis = IPURBridge.eventSynthesisAvailable()
     var value: [String: Any] = [
       "ready": axClient,
-      "capabilities": ["axClient": axClient, "eventSynthesis": synthesis, "sprintProtocol": 1],
+      "capabilities": ["axClient": axClient, "eventSynthesis": synthesis, "sprintProtocol": 1,
+        "preciseScroll": true, "visualCapture": 1, "physicalTouchBlocking": false],
       "message": axClient
         ? "iphone-use native runner is ready to accept commands"
         : "iphone-use native runner is up but cannot read the screen (accessibility client unavailable)",
@@ -337,8 +342,54 @@ final class RunnerTests: XCTestCase {
   }
 
   func route(_ request: HTTPRequest) throws -> HTTPResponse {
+    if request.path == "/sprint/activation-probe", request.method == "GET",
+      ProcessInfo.processInfo.environment["IPU_SEMANTIC_PROBE"] == "1" {
+      return .value(["development": true, "os": Self.systemVersion, "scope": "Clock tabs only",
+        "action_number": 2010, "mapping": "simulator-derived; physical support unproven"])
+    }
+    // Development-only shared-display experiment. Normal actions and captures
+    // remain on their existing display; a probe never changes their routing.
+    if request.path == "/sprint/display-probe", ["GET", "POST"].contains(request.method),
+      ProcessInfo.processInfo.environment["IPU_DISPLAY_PROBE"] == "1" {
+      if request.method == "POST" { return try sharedDisplayInput(request) }
+      if request.query["capture_only"] == "1" {
+        guard let raw = request.query["id"], let id = UInt64(raw), id > 0,
+          IPURBridge.screenDisplayIDs().contains(where: { $0.uint64Value == id }) else {
+          throw RunnerError.invalidArgument("Selected recording display is not active")
+        }
+        var failure: NSString?
+        guard let image = IPURBridge.probePNG(displayID: id, error: &failure),
+          IPURBridge.screenDisplayIDs().contains(where: { $0.uint64Value == id }) else {
+          throw RunnerError.failed((failure as String?) ?? "Selected display recording ended")
+        }
+        // A recording frame grants no input context and cannot consume or replace one.
+        return .value(["display_id": id, "image": image.base64EncodedString()])
+      }
+      sharedDisplayProbe = nil
+      var value: [String: Any] = ["screens": IPURBridge.screenDisplayIDs()]
+      if let raw = request.query["id"] {
+        guard let id = UInt64(raw), id > 0 else { throw RunnerError.invalidArgument("invalid display ID") }
+        let target = foreground()
+        var failure: NSString?
+        guard let image = IPURBridge.probePNG(displayID: id, error: &failure) else {
+          throw RunnerError.failed((failure as String?) ?? "Selected display capture failed")
+        }
+        value["display_id"] = id; value["image"] = image.base64EncodedString()
+        IPURBridge.invalidateRequestCache()
+        if id != IPURBridge.mainDisplayID(), target.pid > 0, foreground().pid == target.pid,
+          IPURBridge.freshInterfaceOrientation() == 1,
+          IPURBridge.screenDisplayIDs().contains(where: { $0.uint64Value == id }) {
+          let snapshot = UUID().uuidString, size = IPURBridge.screenSizePoints()
+          sharedDisplayProbe = (snapshot, id, target.pid, ProcessInfo.processInfo.systemUptime, size)
+          value["snapshot"] = snapshot; value["app"] = target.bundleID ?? ""
+          value["width"] = size.width; value["height"] = size.height
+        }
+      }
+      return .value(value)
+    }
     if request.path == "/sprint/observe", request.method == "GET" { return try sprintObserve() }
     if request.path == "/sprint/frame", request.method == "GET" { return try sprintFrame() }
+    if request.path == "/sprint/capture", request.method == "GET" { return try sprintCapture() }
     if request.path == "/sprint/act", request.method == "POST" { return try sprintAct(request) }
     if request.path == "/sprint/media" { return try sprintMedia(request) }
     if let response = try routeWDA(request) { return response }
@@ -346,6 +397,7 @@ final class RunnerTests: XCTestCase {
     case ("GET", "/source"): return try source(request)
     case ("POST", "/tap"): return try tap(request)
     case ("POST", "/swipe"): return try swipe(request)
+    case ("POST", "/scroll"): return try preciseScroll(request)
     case ("POST", "/longpress"): return try longPress(request)
     case ("POST", "/type"): return try typeText(request)
     case ("POST", "/home"): return try home()
@@ -361,6 +413,38 @@ final class RunnerTests: XCTestCase {
     default:
       return .error(404, "unknown command", "\(request.method) \(request.path) is not a runner endpoint")
     }
+  }
+
+  private func sharedDisplayInput(_ request: HTTPRequest) throws -> HTTPResponse {
+    let body = try request.jsonObject()
+    guard let context = sharedDisplayProbe else { throw RunnerError.failed("No current shared-display probe; no input sent") }
+    sharedDisplayProbe = nil // a probe authorizes one attempt, never a replay
+    let id = UInt64(try requiredString(body, "display_id")) ?? 0
+    let snapshot = try requiredString(body, "snapshot")
+    let action = body["action"] as? String ?? "tap"
+    guard ["tap", "swipe"].contains(action) else { throw RunnerError.invalidArgument("Unsupported shared-display probe action; no input sent") }
+    let point = CGPoint(x: try requiredNumber(body, "x"), y: try requiredNumber(body, "y"))
+    let end = action == "swipe" ? CGPoint(x: try requiredNumber(body, "end_x"), y: try requiredNumber(body, "end_y")) : point
+    let duration = action == "swipe" ? try requiredNumber(body, "duration") : 0.05
+    let refusal = SharedDisplayAdmission.refusal(displayID: id, mainDisplayID: IPURBridge.mainDisplayID(),
+      activeIDs: IPURBridge.screenDisplayIDs().map { $0.uint64Value },
+      sameSnapshot: snapshot == context.snapshot && id == context.id,
+      age: ProcessInfo.processInfo.systemUptime - context.at,
+      samePID: context.pid > 0 && foreground().pid == context.pid,
+      orientation: IPURBridge.freshInterfaceOrientation(), point: point, screen: context.size)
+      ?? (action == "swipe" ? SharedDisplayAdmission.movementRefusal(end: end, duration: duration, screen: context.size) : nil)
+    if let refusal {
+      var response = HTTPResponse.error(409, "shared display changed", refusal)
+      response.headers["X-Sprint-Delivery"] = "not_sent"; response.headers["X-Sprint-Input-Count"] = "0"
+      return response
+    }
+    let failure = IPURBridge.probeSwipe(from: point, to: end, duration: duration, displayID: id)
+    if let failure {
+      var response = HTTPResponse.error(500, "input uncertain", failure)
+      response.headers["X-Sprint-Delivery"] = "unknown"; response.headers["X-Sprint-Input-Count"] = "1"
+      return response
+    }
+    return .value(["outcome": "applied", "display_id": id], headers: ["X-Sprint-Delivery": "applied", "X-Sprint-Input-Count": "1"])
   }
 
   // MARK: - Foreground application
@@ -584,15 +668,16 @@ final class RunnerTests: XCTestCase {
 
   // MARK: - Gestures
 
-  /// Runs a synthesized gesture; when the private path is missing or fails, runs `fallback`
-  /// (public XCUICoordinate API, quiescence skipped) and reports which path acted.
+  /// Selects synthesis or the public coordinate API before dispatch. A failure
+  /// after dispatch stops; it never authorizes a second backend to repeat input.
   func gesture(
     _ name: String,
     synthesized: () -> String?,
     fallback: (XCUIApplication) -> Void
   ) throws -> HTTPResponse {
-    if let error = timed("Synthesize", synthesized) {
-      NSLog("ipu-runner: %@ synthesis failed, using XCUICoordinate: %@", name, error)
+    let backend = try InputDispatch.once(name,
+      synthesisAvailable: IPURBridge.eventSynthesisAvailable(),
+      synthesized: { timed("Synthesize", synthesized) }, fallback: {
       let application = foreground().application
       let issuesBefore = recordedIssues.count
       var exception: String?
@@ -601,14 +686,14 @@ final class RunnerTests: XCTestCase {
         IPURBridge.invalidateRequestCache()
       }
       if let exception {
-        throw RunnerError.failed("\(name) failed (synthesis: \(error); coordinate: \(exception))")
+        return exception
       }
       if recordedIssues.count > issuesBefore {
-        throw RunnerError.failed("\(name) failed (synthesis: \(error); coordinate: \(recordedIssues.last!))")
+        return recordedIssues.last
       }
-      return .value(NSNull(), headers: ["X-IPU-Gesture": "xcui-coordinate"])
-    }
-    return .value(NSNull(), headers: ["X-IPU-Gesture": "synthesized"])
+      return nil
+    })
+    return .value(NSNull(), headers: ["X-IPU-Gesture": backend == .synthesized ? "synthesized" : "xcui-coordinate"])
   }
 
   func coordinate(_ application: XCUIApplication, _ point: CGPoint) -> XCUICoordinate {
@@ -647,6 +732,26 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  /// A short drag with a slow release, for moving a list without a long fling.
+  /// Use the same current-app admission as other Sprint touch input. Never fall
+  /// back to a second gesture after an uncertain delivery.
+  func preciseScroll(_ request: HTTPRequest) throws -> HTTPResponse {
+    let body = try request.jsonObject()
+    let start = CGPoint(x: try requiredNumber(body, "x1"), y: try requiredNumber(body, "y1"))
+    let end = CGPoint(x: try requiredNumber(body, "x2"), y: try requiredNumber(body, "y2"))
+    let screen = windowSizePoints()
+    let bounds = CGRect(origin: .zero, size: screen)
+    guard bounds.contains(start), bounds.contains(end) else {
+      throw RunnerError.invalidArgument("scroll points must be inside the current screen")
+    }
+    let paths = try W3CActions.pointerPaths(ScrollDrag.actions(from: start, to: end)) { _ in .zero }
+    if let error = timed("Synthesize", { IPURBridge.synthesizeTouchPaths(paths, name: "ipu-scroll") }) {
+      throw RunnerError.failed("scroll delivery is uncertain: \(error)")
+    }
+    IPURBridge.invalidateRequestCache()
+    return .value(NSNull(), headers: ["X-IPU-Gesture": "synthesized-precise-scroll"])
+  }
+
   // MARK: - Text, buttons, apps
 
   func typeText(_ request: HTTPRequest) throws -> HTTPResponse {
@@ -656,8 +761,15 @@ final class RunnerTests: XCTestCase {
     }
     if text.isEmpty { return .value(NSNull()) }
     let frequency = UInt(max(1, min(1000, number(body, "frequency") ?? 60)))
-    if let error = IPURBridge.synthesizeText(text, charactersPerSecond: frequency, pid: 0) {
-      NSLog("ipu-runner: text synthesis failed, using XCUIApplication.typeText: %@", error)
+    return .value(NSNull(), headers: ["X-IPU-Gesture": try dispatchText(text, frequency: frequency)])
+  }
+
+  /// Shared by raw text and WebDriver keys. Fallback is chosen only when the
+  /// synthesis selectors are absent, before either backend receives text.
+  func dispatchText(_ text: String, frequency: UInt) throws -> String {
+    let backend = try InputDispatch.once("text",
+      synthesisAvailable: IPURBridge.textSynthesisAvailable(),
+      synthesized: { IPURBridge.synthesizeText(text, charactersPerSecond: frequency, pid: 0) }, fallback: {
       let application = foreground().application
       let issuesBefore = recordedIssues.count
       var exception: String?
@@ -665,11 +777,11 @@ final class RunnerTests: XCTestCase {
         exception = IPURBridge.catchException { application.typeText(text) }
       }
       if let failure = exception ?? (recordedIssues.count > issuesBefore ? recordedIssues.last : nil) {
-        throw RunnerError.failed("type failed (synthesis: \(error); typeText: \(failure))")
+        return failure
       }
-      return .value(NSNull(), headers: ["X-IPU-Gesture": "xcui-typetext"])
-    }
-    return .value(NSNull(), headers: ["X-IPU-Gesture": "synthesized"])
+      return nil
+    })
+    return backend == .synthesized ? "synthesized" : "xcui-typetext"
   }
 
   func home() throws -> HTTPResponse {
@@ -915,7 +1027,7 @@ final class KeepAwake {
   /// themselves. A tree read, a screenshot or an app launch does not.
   static func isInput(_ path: String) -> Bool {
     let inputSuffixes = [
-      "/tap", "/swipe", "/longpress", "/type", "/home", "/actions", "/click", "/value", "/clear",
+      "/tap", "/swipe", "/scroll", "/longpress", "/type", "/home", "/actions", "/click", "/value", "/clear",
       "/wda/pressButton", "/wda/homescreen", "/wda/keys", "/wda/unlock", "/alert", "/alert/accept",
       "/alert/dismiss", "/wda/keyboard/dismiss",
     ]
@@ -1103,6 +1215,7 @@ extension RunnerTests {
                  "width": node.rect.width, "height": node.rect.height],
         "enabled": node.isEnabled, "focused": node.isFocused]
       if let identifier = node.identifier { row["identifier"] = identifier }
+      if let selected = node.isSelected { row["selected"] = selected }
       if let placeholder = node.placeholder, kind != "SecureTextField" { row["placeholder"] = placeholder }
       if let value = node.value, kind != "SecureTextField" { row["value"] = value }
       if actionable.contains(kind), node.isEnabled, node.axElement != nil, sprintIDs.count < 250 {
@@ -1116,7 +1229,7 @@ extension RunnerTests {
     }
     return .value(["snapshot": sprintSnapshot, "app": target.bundleID ?? "",
       "width": screen.width, "height": screen.height, "elements": rows,
-      "truncated": rows.count >= 600 || sprintIDs.count >= 250, "key_burst": 1, "bound_text": 1])
+      "truncated": rows.count >= 600 || sprintIDs.count >= 250, "key_burst": 1, "bound_text": 1, "visual_capture": 1])
   }
 
   func sprintAct(_ request: HTTPRequest) throws -> HTTPResponse {
@@ -1126,10 +1239,12 @@ extension RunnerTests {
     guard lockedOnMain() == false else { throw RunnerError.failed("Device is locked or lock state is unknown; no input dispatched") }
     let body = try request.jsonObject()
     let path = try requiredString(body, "path")
-    let allowed: Set<String> = ["/tap", "/type", "/swipe", "/longpress", "/home",
+    let allowed: Set<String> = ["/tap", "/type", "/swipe", "/scroll", "/longpress", "/home",
       "/launch", "/wda/keys", "/wda/keyboard/dismiss", "/alert", "/sprint/key-burst", "/sprint/enter-text"]
     let elementClick = path.hasPrefix("/element/") && path.hasSuffix("/click")
-    guard allowed.contains(path) || elementClick else {
+    let semanticProbe = path == "/sprint/activation-probe" &&
+      ProcessInfo.processInfo.environment["IPU_SEMANTIC_PROBE"] == "1"
+    guard allowed.contains(path) || elementClick || semanticProbe else {
       throw RunnerError.invalidArgument("unsupported Sprint action path")
     }
     if path != "/home" && path != "/launch" {
@@ -1142,6 +1257,25 @@ extension RunnerTests {
     var clickPoint: CGPoint?
     var keyPoints: [NSValue]?
     var textTarget: (String, UINode, String)?
+    var semanticTarget: (AnyObject, CGPoint)?
+    if semanticProbe {
+      guard Self.systemVersion == "26.5", IPURBridge.freshInterfaceOrientation() == 1,
+        body["observe"] as? Bool != true,
+        let payload = body["body"] as? [String: Any], let id = payload["id"] as? String,
+        sprintIDs.contains(id), let stored = elements.node(id), stored.axElement != nil else {
+        throw RunnerError.invalidArgument("Activation probe requires the measured OS, portrait and a current tab ref")
+      }
+      let current = try freshNode(id)
+      if let refusal = SemanticActivationAdmission.refusal(bundle: foreground().bundleID,
+        age: ProcessInfo.processInfo.systemUptime - sprintCapturedAt,
+        stored: stored, current: current, screen: windowSizePoints()) { throw RunnerError.failed(refusal) }
+      guard let element = current.axElement else { throw RunnerError.staleElement(id) }
+      IPURBridge.invalidateRequestCache()
+      guard lockedOnMain() == false, foreground().pid == sprintPID else {
+        throw RunnerError.failed("App or lock changed before activation probe; no input sent")
+      }
+      semanticTarget = (element, current.center)
+    }
     if path == "/sprint/enter-text" {
       let payload = body["body"] as? [String: Any] ?? [:]
       guard let id = payload["id"] as? String, sprintIDs.contains(id), let stored = elements.node(id), stored.axElement != nil,
@@ -1188,10 +1322,16 @@ extension RunnerTests {
     let payload = body["body"] as? [String: Any] ?? [:]
     let forwarded = HTTPRequest(method: "POST", path: path, query: [:], headers: [:],
       body: try JSONSerialization.data(withJSONObject: payload))
-    if KeepAwake.isInput(path) { keepAwake.noteCommand() }
+    if KeepAwake.isInput(path) || semanticProbe { keepAwake.noteCommand() }
     delivery = "unknown"
     let action: HTTPResponse
-    if let (id, stored, text) = textTarget {
+    if let (element, point) = semanticTarget {
+      let report = IPURBridge.semanticActivationProbe(element: element, pid: sprintPID, point: point)
+      // Acknowledgement grants no completion verdict. The experiment must read the UI again.
+      let attempted = report["attempted"] as? Bool == true
+      return .value(report, headers: ["X-Sprint-Delivery": attempted ? "unknown" : "not_sent",
+        "X-Sprint-Input-Count": attempted ? "1" : "0"])
+    } else if let (id, stored, text) = textTarget {
       var current = try freshNode(id)
       if !current.isFocused {
         inputCount += 1
@@ -1237,12 +1377,44 @@ extension RunnerTests {
   func sprintFrame() throws -> HTTPResponse {
     guard lockedOnMain() == false else { throw RunnerError.failed("Device is locked; no screen context created") }
     let target = foreground()
-    let screen = windowSizePoints()
+    let orientation = IPURBridge.freshInterfaceOrientation()
+    let screen = ScreenOrientation.size(natural: IPURBridge.screenSizePoints(), interfaceOrientation: orientation)
+    return .value(sprintFrameValue(target: target, screen: screen, orientation: orientation))
+  }
+
+  private func sprintFrameValue(target: Foreground, screen: CGSize, orientation: Int) -> [String: Any] {
     sprintSnapshot = UUID().uuidString
     sprintCapturedAt = ProcessInfo.processInfo.systemUptime
     sprintPID = target.pid
     sprintIDs.removeAll()
-    return .value(["snapshot": sprintSnapshot, "app": target.bundleID ?? "",
-      "width": screen.width, "height": screen.height, "elements": [], "mode": "pixels"])
+    return ["snapshot": sprintSnapshot, "app": target.bundleID ?? "",
+      "width": screen.width, "height": screen.height, "elements": [], "mode": "pixels",
+      "orientation": orientation, "visual_capture": 1]
+  }
+
+  /// One read replaces the separate frame/lock/image/lock round trips. The
+  /// snapshot is issued only after capture passes the live context checks.
+  func sprintCapture() throws -> HTTPResponse {
+    guard lockedOnMain() == false else { throw RunnerError.failed("Phone locked; no visual capture") }
+    let before = foreground()
+    let orientation = IPURBridge.freshInterfaceOrientation()
+    let screen = ScreenOrientation.size(natural: IPURBridge.screenSizePoints(), interfaceOrientation: orientation)
+    var failure: NSString?
+    var info: NSDictionary?
+    guard let image = autoreleasepool(invoking: {
+      IPURBridge.sizedScreenshot(withMaxSide: 1200, png: false, quality: 0.85, info: &info, error: &failure)
+    }) else { throw RunnerError.failed("Visual capture unavailable; no screen context created") }
+    let lockedAfter = lockedOnMain()
+    IPURBridge.invalidateRequestCache()
+    let after = foreground()
+    let afterOrientation = IPURBridge.freshInterfaceOrientation()
+    let afterScreen = ScreenOrientation.size(natural: IPURBridge.screenSizePoints(), interfaceOrientation: afterOrientation)
+    if let refusal = SprintCaptureAdmission.refusal(lockedAfter: lockedAfter, beforePID: before.pid, afterPID: after.pid,
+      beforeSize: screen, afterSize: afterScreen, beforeOrientation: orientation, afterOrientation: afterOrientation) {
+      throw RunnerError.failed(refusal)
+    }
+    var value = sprintFrameValue(target: after, screen: afterScreen, orientation: afterOrientation)
+    value["image"] = image.base64EncodedString()
+    return .value(value)
   }
 }

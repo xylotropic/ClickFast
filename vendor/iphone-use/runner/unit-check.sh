@@ -26,3 +26,7 @@ if [ "${1:-}" = "--bench" ]; then
     export IPU_BENCH_IMAGES
 fi
 "$OUT/unit-check"
+python3 "$SCRIPT_DIR/unit-check/input-dispatch-replay.py" "$SOURCES"
+xcrun clang -fobjc-arc -Wall -Wextra -framework Foundation -framework CoreGraphics \
+    "$SCRIPT_DIR/unit-check/semantic-activation.m" -o "$OUT/semantic-activation"
+"$OUT/semantic-activation"

@@ -35,6 +35,7 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 /// waitForQuiescenceOnAllForegroundApplicationsAsPreEvent:, XCUIApplication _waitForQuiescence…).
 /// Returns the selectors that were patched, for the startup log.
 + (NSArray<NSString *> *)installQuiescenceBypass;
++ (nullable NSString *)limitAccessibilityTimeout:(double)seconds;
 
 /// Runs `block` inside XCUIApplication `_performWithInteractionOptions:block:` with both the
 /// pre-event and post-event quiescence skip bits set, when the selector exists; otherwise runs it
@@ -48,6 +49,11 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 
 /// `XCUIDevice.sharedDevice.accessibilityInterface` (XCAXClient_iOS), or nil.
 + (nullable id)axClient;
+
+/// Development-only activation capability trial, never selected by ordinary tap input.
+/// "acknowledged" is not verified UI completion; errors after dispatch remain unknown.
++ (NSDictionary<NSString *, id> *)semanticActivationProbeForElement:(id)element pid:(int)pid point:(CGPoint)point
+  NS_SWIFT_NAME(semanticActivationProbe(element:pid:point:));
 
 /// Pids of the applications the AX client reports as active.
 + (NSArray<NSNumber *> *)activeApplicationPIDs;
@@ -89,6 +95,8 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 /// orientation: a phone lying on its side reads landscape while its UI stays portrait. Reads
 /// within 250 ms share one answer.
 + (NSInteger)interfaceOrientation;
+/// Bypass the short orientation cache at a visual-context validation boundary.
++ (NSInteger)freshInterfaceOrientation;
 
 /// Main screen points from a shallow SpringBoard snapshot, falling back to UIKit when the
 /// system frame is unavailable. The runner host's UIScreen can be a 320x480 compatibility
@@ -136,6 +144,8 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 
 /// Whether the private event-synthesis classes and selectors are present.
 + (BOOL)eventSynthesisAvailable;
+/// Whether the private text-input record and path selectors are present.
++ (BOOL)textSynthesisAvailable;
 
 + (nullable NSString *)synthesizeTapAt:(CGPoint)point pid:(int)pid;
 + (nullable NSString *)synthesizeLongPressAt:(CGPoint)point duration:(NSTimeInterval)duration pid:(int)pid;
@@ -168,6 +178,17 @@ FOUNDATION_EXPORT NSString *const IPURNodeAXElementKey;
 /// format; the caller then captures on main.
 + (nullable NSData *)requestedPNGScreenshotWithError:(NSString *_Nullable *_Nullable)error
   NS_SWIFT_NAME(requestedPNGScreenshot(error:));
+
+/// Read-only display probe. Never changes the display used for input and never
+/// falls back to the main screen if the requested display cannot be captured.
++ (NSArray<NSNumber *> *)screenDisplayIDs;
++ (unsigned long long)mainDisplayID;
++ (nullable NSData *)probePNGForDisplayID:(unsigned long long)displayID error:(NSString *_Nullable *_Nullable)error
+  NS_SWIFT_NAME(probePNG(displayID:error:));
+/// Experimental portrait tap on an explicitly selected secondary display. No
+/// fallback to the main display or another input backend, including on failure.
++ (nullable NSString *)probeSwipeFromPoint:(CGPoint)start toPoint:(CGPoint)end duration:(double)duration
+  displayID:(unsigned long long)displayID NS_SWIFT_NAME(probeSwipe(from:to:duration:displayID:));
 
 /// The screen for `GET /screenshot?max_side=&format=&quality=`, sized and encoded on the phone so
 /// a slow link carries a ~100 KB JPEG instead of a multi-megabyte full-resolution PNG. Safe off

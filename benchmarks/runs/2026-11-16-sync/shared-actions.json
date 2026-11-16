@@ -1,0 +1,270 @@
+{
+  "scope": "Development-only selected-display taps on a physical iPhone while Apple Mirroring stayed active. Mac Mirroring Command-1 provided Home between apps; not autonomous general control, not JEV, and not a speed comparison against Mirroring. App launches verify foreground identity; in-app navigation verifies the stated selector. Recording captured native display 3 without audio.",
+  "runs": [
+    {
+      "id": 1794812166602,
+      "phase": "folder setup",
+      "selector": {
+        "kind": "Icon",
+        "label": "directory folder"
+      },
+      "expect": {
+        "app": "com.apple.springboard",
+        "selector": {
+          "kind": "Icon",
+          "label": "Clock"
+        }
+      },
+      "verified": false,
+      "app": "com.apple.springboard",
+      "input_ms": 282.08174999999994,
+      "elapsed_ms": 5367.156542000001
+    },
+    {
+      "id": 1794812175416,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Settings"
+      },
+      "expect": {
+        "app": "com.apple.Preferences"
+      },
+      "verified": true,
+      "app": "com.apple.Preferences",
+      "input_ms": 287.06395800000007,
+      "elapsed_ms": 1890.892417
+    },
+    {
+      "id": 1794812206861,
+      "phase": "app action",
+      "selector": {
+        "identifier": "com.apple.settings.general",
+        "kind": "Button"
+      },
+      "expect": {
+        "app": "com.apple.Preferences",
+        "selector": {
+          "label": "About"
+        }
+      },
+      "verified": false,
+      "app": "com.apple.Preferences",
+      "input_ms": 289.36570900000004,
+      "elapsed_ms": 5234.483625
+    },
+    {
+      "id": 1794812236318,
+      "phase": "app action",
+      "selector": {
+        "identifier": "com.apple.settings.battery",
+        "kind": "Button"
+      },
+      "expect": {
+        "app": "com.apple.Preferences",
+        "selector": {
+          "label": "Battery Health"
+        }
+      },
+      "verified": true,
+      "app": "com.apple.Preferences",
+      "input_ms": 288.76091699999995,
+      "elapsed_ms": 1199.390167
+    },
+    {
+      "id": 1794812271870,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Weather"
+      },
+      "expect": {
+        "app": "com.apple.weather"
+      },
+      "verified": true,
+      "app": "com.apple.weather",
+      "input_ms": 402.517375,
+      "elapsed_ms": 2036.5433749999997
+    },
+    {
+      "id": 1794812300773,
+      "phase": "app action",
+      "selector": {
+        "kind": "Button",
+        "label": "Location List"
+      },
+      "expect": {
+        "app": "com.apple.weather",
+        "selector": {
+          "kind": "SearchField"
+        }
+      },
+      "verified": true,
+      "app": "com.apple.weather",
+      "input_ms": 376.3943340000001,
+      "elapsed_ms": 2485.3929590000002
+    },
+    {
+      "id": 1794812370018,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Google Calendar"
+      },
+      "expect": {
+        "app": "com.google.calendar"
+      },
+      "verified": true,
+      "app": "com.google.calendar",
+      "input_ms": 289.782417,
+      "elapsed_ms": 2576.034375
+    },
+    {
+      "id": 1794812393897,
+      "phase": "app action",
+      "selector": {
+        "kind": "Button",
+        "label": "Search"
+      },
+      "expect": {
+        "app": "com.google.calendar",
+        "selector": {
+          "kind": "SearchField"
+        }
+      },
+      "verified": true,
+      "app": "com.google.calendar",
+      "input_ms": 291.521666,
+      "elapsed_ms": 1079.275792
+    },
+    {
+      "id": 1794812414365,
+      "phase": "folder setup",
+      "selector": {
+        "kind": "Icon",
+        "label": "productivity folder"
+      },
+      "expect": {
+        "app": "com.apple.springboard",
+        "selector": {
+          "kind": "Icon",
+          "label": "Notes"
+        }
+      },
+      "verified": true,
+      "app": "com.apple.springboard",
+      "input_ms": 345.89695800000004,
+      "elapsed_ms": 1837.302708
+    },
+    {
+      "id": 1794812432496,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Notes"
+      },
+      "expect": {
+        "app": "com.apple.mobilenotes"
+      },
+      "verified": false,
+      "app": "com.apple.springboard",
+      "input_ms": 288.57558299999994,
+      "elapsed_ms": 5289.186417000001
+    },
+    {
+      "id": 1794812477906,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Reminders"
+      },
+      "expect": {
+        "app": "com.apple.reminders"
+      },
+      "verified": true,
+      "app": "com.apple.reminders",
+      "input_ms": 280.65824999999995,
+      "elapsed_ms": 2448.673792
+    },
+    {
+      "id": 1794812502164,
+      "phase": "app action",
+      "selector": {
+        "kind": "Button",
+        "label": "Search"
+      },
+      "expect": {
+        "app": "com.apple.reminders",
+        "selector": {
+          "kind": "SearchField"
+        }
+      },
+      "verified": true,
+      "app": "com.apple.reminders",
+      "input_ms": 292.722125,
+      "elapsed_ms": 1357.113292
+    },
+    {
+      "id": 1794812528784,
+      "phase": "app action",
+      "selector": {
+        "kind": "Icon",
+        "label": "Clock"
+      },
+      "expect": {
+        "app": "com.apple.mobiletimer"
+      },
+      "verified": true,
+      "app": "com.apple.mobiletimer",
+      "input_ms": 288.46287499999994,
+      "elapsed_ms": 1753.392375
+    },
+    {
+      "id": 1794812550721,
+      "phase": "app action",
+      "selector": {
+        "kind": "Button",
+        "label": "Stopwatch"
+      },
+      "expect": {
+        "app": "com.apple.mobiletimer",
+        "selector": {
+          "kind": "Button",
+          "label": "Lap"
+        }
+      },
+      "verified": true,
+      "app": "com.apple.mobiletimer",
+      "input_ms": 385.83795899999996,
+      "elapsed_ms": 1351.221459
+    }
+  ],
+  "summary": {
+    "app_actions": {
+      "verified": 10,
+      "attempted": 12
+    },
+    "folder_setup": {
+      "verified": 1,
+      "attempted": 2
+    }
+  },
+  "recording": {
+    "frames": 1078,
+    "duration_seconds": 457.793578542,
+    "errors": 0,
+    "audio": false,
+    "location": "private local recording; not uploaded to GitHub",
+    "video_sha256": "2043e5b976fe59bc51a4b8f0db898f645d2c226a64d7b29a7a42c906bef0df15",
+    "median_frame_gap_ms": 384.2472080000007,
+    "max_frame_gap_ms": 996.1226249999891
+  },
+  "limits": [
+    "Physical touch isolation of the new locked route still needs the user check. Native Automation Running notice failed the earlier physical test.",
+    "Notes required the phone passcode; no authentication bypass attempted.",
+    "General row was partially covered by Search; dispatch receipt did not imply navigation.",
+    "Directory opened, but its first setup predicate incorrectly expected Clock; recorded as unverified.",
+    "Two native edge swipes, an explicit-display Home device event and an explicit-display Command-H event did not reach Home. Removed the unsuccessful Home code.",
+    "Only portrait, one main plus one shared display, and selected taps/in-app swipes were probed. Normal MCP still rejects Mirroring mode."
+  ]
+}

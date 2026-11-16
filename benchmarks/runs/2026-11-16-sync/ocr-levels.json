@@ -1,0 +1,125 @@
+{
+  "scope": "Offline ablation on ten saved physical phone frames. Accurate OCR is a reference, not ground truth. Text and box overlap measure agreement, not task success.",
+  "runs": [
+    {
+      "task": "folder-clock-home",
+      "source_sha256": "1b34add40974b037c7beb1a921f60ce55ebda36bbf13dfed2b907d88e24707d6",
+      "timings": {
+        "accurate": 253.098417,
+        "fast": 64.92316700000003
+      },
+      "reference_words": 31,
+      "fast_words": 2,
+      "agree": 2,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "folder-media-youtube-home",
+      "source_sha256": "1f2eedeadd5c5855e360d221360e0de30f53bf21b0e097d150445d29ec4fe45a",
+      "timings": {
+        "fast": 10.258916999999997,
+        "accurate": 65.34220800000003
+      },
+      "reference_words": 31,
+      "fast_words": 2,
+      "agree": 2,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "contacts-text",
+      "source_sha256": "7f711a5b7558e421a11e8bfaf0ad3c7f40e916ad40cb209533081a2cb9926d52",
+      "timings": {
+        "accurate": 57.91920899999997,
+        "fast": 8.473375000000033
+      },
+      "reference_words": 21,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "shortcuts-gallery",
+      "source_sha256": "0cac55fbbbc30eafea7b673a28a120e4aa959f1e538b5c60bd1ca87381e8d954",
+      "timings": {
+        "fast": 7.172208000000012,
+        "accurate": 53.130041000000006
+      },
+      "reference_words": 9,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "calendar-date-text",
+      "source_sha256": "3307d4f080e006fadd3bca080bf438050717047ca535e7726662988aaa1fefe0",
+      "timings": {
+        "accurate": 57.78445799999997,
+        "fast": 10.152833999999984
+      },
+      "reference_words": 27,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "files-document-find",
+      "source_sha256": "9db90e5e595b08a35e8d5650d25f22be749a638a186b8cc7b8ccde39df30d9e2",
+      "timings": {
+        "fast": 8.17229199999997,
+        "accurate": 52.93845799999997
+      },
+      "reference_words": 8,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "app-store-multiword",
+      "source_sha256": "b25c5f44d3797bb77a42a712a6b4f9b1077469f9fd71f09989f7f7c75b8e4cf3",
+      "timings": {
+        "accurate": 64.01475000000005,
+        "fast": 9.928457999999978
+      },
+      "reference_words": 37,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "reminders-punctuation",
+      "source_sha256": "693b22da0b9b2aa8b54bfa31620f2ba9950710852726d14e6b10e5d1c2c6b057",
+      "timings": {
+        "fast": 10.140625,
+        "accurate": 50.199749999999995
+      },
+      "reference_words": 10,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "weather-city-unicode",
+      "source_sha256": "3973925983a011be12bfa7c1aa0d4ff1b7a65af1f5ad8db62236aac98528ade2",
+      "timings": {
+        "accurate": 71.29729200000008,
+        "fast": 12.84554199999991
+      },
+      "reference_words": 59,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    },
+    {
+      "task": "books-title-query",
+      "source_sha256": "da96a06e6ae0bb0bd3d253f55962495010a65e5e96b7547fd566cce3226abf93",
+      "timings": {
+        "fast": 10.830458000000021,
+        "accurate": 38.26629199999991
+      },
+      "reference_words": 9,
+      "fast_words": 0,
+      "agree": 0,
+      "fast_unmatched": 0
+    }
+  ]
+}

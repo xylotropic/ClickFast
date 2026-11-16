@@ -1,0 +1,10 @@
+{
+  "scope": "One explicit secondary-display tap while Mirroring is connected; no general control claim",
+  "audio": {
+    "muted": true,
+    "device": 111
+  },
+  "phone_route_volume": 0,
+  "error": "Device is locked or lock state is unknown; unlock it on the phone",
+  "outcome": "read_failed"
+}

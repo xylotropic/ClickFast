@@ -1,0 +1,308 @@
+{
+  "mode": "current",
+  "time": "2026-11-16T06:14:59.265Z",
+  "scope": "Physical iPhone read-only sync; no app task or input speed claim",
+  "runs": [
+    {
+      "kind": "visual_sync",
+      "repeat": 1,
+      "ms": 435.82475,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 8.404292000000027,
+          "runner_ms": 4,
+          "queue_ms": 1.0029580000000067
+        },
+        {
+          "path": "/sprint/capture",
+          "ms": 82.6635,
+          "runner_ms": 75,
+          "queue_ms": 1.0431250000000034
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.230457999999999,
+          "runner_ms": 10,
+          "queue_ms": 0.5345829999999978
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 2,
+      "ms": 221.780166,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 98.02912500000002,
+          "runner_ms": 90,
+          "queue_ms": 0.6059579999999869
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 20.45291599999996,
+          "runner_ms": 15,
+          "queue_ms": 0.43716600000004746
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 3,
+      "ms": 213.92374999999993,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 96.90591600000005,
+          "runner_ms": 88,
+          "queue_ms": 0.7065000000000055
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.318374999999833,
+          "runner_ms": 9,
+          "queue_ms": 0.4081669999998212
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 4,
+      "ms": 223.39637500000003,
+      "verified": true,
+      "word_rows": 38,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 108.9580840000001,
+          "runner_ms": 100,
+          "queue_ms": 0.4860000000001037
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.87020799999982,
+          "runner_ms": 10,
+          "queue_ms": 0.3868329999997968
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 5,
+      "ms": 220.0998750000001,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 96.8721250000001,
+          "runner_ms": 89,
+          "queue_ms": 0.4095829999998841
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.385209000000032,
+          "runner_ms": 9,
+          "queue_ms": 0.4223339999998643
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 6,
+      "ms": 221.97683299999994,
+      "verified": true,
+      "word_rows": 38,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 96.83108300000004,
+          "runner_ms": 89,
+          "queue_ms": 0.38041599999996834
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.327166999999918,
+          "runner_ms": 9,
+          "queue_ms": 0.3461250000000291
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 7,
+      "ms": 214.7900830000001,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 94.10954200000015,
+          "runner_ms": 87,
+          "queue_ms": 0.34091699999999037
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.442374999999856,
+          "runner_ms": 9,
+          "queue_ms": 0.31500000000005457
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 8,
+      "ms": 213.91241600000012,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 94.61579199999983,
+          "runner_ms": 87,
+          "queue_ms": 0.5133749999999964
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.631082999999762,
+          "runner_ms": 9,
+          "queue_ms": 0.36649999999963256
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 9,
+      "ms": 207.3315419999999,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 93.40362499999992,
+          "runner_ms": 86,
+          "queue_ms": 0.48254199999973935
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.967540999999983,
+          "runner_ms": 9,
+          "queue_ms": 0.33916599999975006
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 10,
+      "ms": 220.48233299999993,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/capture",
+          "ms": 93.881167,
+          "runner_ms": 86,
+          "queue_ms": 0.9851250000001528
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.257042000000183,
+          "runner_ms": 9,
+          "queue_ms": 0.3478750000003856
+        }
+      ]
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 1,
+      "ms": 28.404625000000124,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 2,
+      "ms": 27.484249999999975,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 3,
+      "ms": 28.178333000000293,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 4,
+      "ms": 30.280333000000155,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 5,
+      "ms": 30.173291999999947,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 6,
+      "ms": 35.95329199999969,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 7,
+      "ms": 31.13533299999972,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 8,
+      "ms": 29.871916000000056,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 9,
+      "ms": 30.43541699999969,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 10,
+      "ms": 29.914165999999568,
+      "verified": true
+    }
+  ],
+  "native": {
+    "version": "0.2.0",
+    "capabilities": {
+      "eventSynthesis": true,
+      "preciseScroll": true,
+      "sprintProtocol": 1,
+      "axClient": true,
+      "visualCapture": 1
+    }
+  },
+  "audio": {
+    "muted": true,
+    "media_volume": 0,
+    "changed": false
+  },
+  "summary": {
+    "visual_sync": {
+      "count": 10,
+      "median_ms": 220.29110400000002
+    },
+    "status_during_screen_read": {
+      "count": 10,
+      "median_ms": 30.043728999999757
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scope": "Offline replay of every saved PNG through PhoneVision with reuse on/off. Same accurate OCR worker. Native capture/context routes are simulated with fixed app/geometry; no phone actions or task latency claim. Capture order alternates per frame. Real recording includes idle intervals. Cold worker starts are retained.",
+  "source_commit": "4511cfe2ca1bd651dc433ddfa1d18992b53aeaa2",
+  "source_sha256": {
+    "src/local-vision.mjs": "574448958759d9f5076986d51833f60a42ec09b92c81cf417d137402a3f43233",
+    "src/ocr-worker.mjs": "5f631a14c194f3eecbb072c8bfd3a3c3bd1d00e5b7ea9a2a86aa6e38a05a709b",
+    "src/driver.mjs": "b7797c5c1db2b6a25b677ae48f9671eca3d940e462f51643696086b276c56884",
+    "scripts/visual-ocr.swift": "a106bfb3af8e53f26c54096c1259f17558c6600b2df6827ca5a85571b40dedf9",
+    "scripts/experiments/benchmark-ocr-reuse.mjs": "453b88ea323332314283775bf0535cad00c554beb252661c9a7d4024708207de"
+  },
+  "input_frames": 1078,
+  "summary": {
+    "frames": 1078,
+    "same_recognition": true,
+    "modes": {
+      "baseline": {
+        "recognitions": 1078,
+        "native_reads_simulated": 2156,
+        "median_ms": 83.1456044999959,
+        "total_ms": 89649.23623600006
+      },
+      "reuse": {
+        "recognitions": 396,
+        "native_reads_simulated": 2156,
+        "median_ms": 0.3978334999992512,
+        "total_ms": 34590.981388999906
+      }
+    },
+    "reuse_hits": 682,
+    "hit_median_ms": 0.21735400000034133,
+    "miss_paired_delta_median_ms": 0.39529149998998037
+  }
+}

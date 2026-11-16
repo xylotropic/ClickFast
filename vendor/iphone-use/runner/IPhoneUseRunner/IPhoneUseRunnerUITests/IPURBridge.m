@@ -10,6 +10,7 @@
 #import "IPURBridge.h"
 #import "IPURGeometry.h"
 #import "IPURImageCodec.h"
+#import "IPURSemanticActivation.h"
 
 #import <ImageIO/ImageIO.h>
 #import <dlfcn.h>
@@ -169,6 +170,25 @@ static void IPURNoopVoidMethod(Class cls, NSString *selectorName, NSMutableArray
   return IPURObject(XCUIDevice.sharedDevice, @"accessibilityInterface");
 }
 
++ (NSDictionary<NSString *, id> *)semanticActivationProbeForElement:(id)element pid:(int)pid point:(CGPoint)point
+{
+  return IPURSemanticActivate(NSClassFromString(@"XCUIAccessibilityAction"), [self axClient], element, pid, point);
+}
+
++ (nullable NSString *)limitAccessibilityTimeout:(double)seconds
+{
+  id client = [self axClient];
+  SEL selector = NSSelectorFromString(@"_setAXTimeout:error:");
+  if (client == nil || ![client respondsToSelector:selector]) return @"AX timeout control unavailable";
+  @try {
+    NSError *error = nil;
+    BOOL ok = ((BOOL (*)(id, SEL, double, NSError **))objc_msgSend)(client, selector, MAX(0.25, MIN(3.0, seconds)), &error);
+    return ok ? nil : (error.localizedDescription ?: @"AX timeout was not accepted");
+  } @catch (NSException *exception) {
+    return [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason];
+  }
+}
+
 + (int)pidForAXElement:(id)element
 {
   return IPURInt(element, @"processIdentifier");
@@ -320,6 +340,16 @@ static BOOL IPURUseRequestCache(void)
 
 + (NSInteger)interfaceOrientation
 {
+  return [self readInterfaceOrientationUsingCache:YES];
+}
+
++ (NSInteger)freshInterfaceOrientation
+{
+  return [self readInterfaceOrientationUsingCache:NO];
+}
+
++ (NSInteger)readInterfaceOrientationUsingCache:(BOOL)useCache
+{
   static XCUIApplication *springBoard;
   static NSInteger cached;
   static CFAbsoluteTime cachedAt;
@@ -330,7 +360,7 @@ static BOOL IPURUseRequestCache(void)
     lock = [NSObject new];
   });
   @synchronized(lock) {
-    if (cachedAt > 0 && CFAbsoluteTimeGetCurrent() - cachedAt < 0.25) return cached;
+    if (useCache && cachedAt > 0 && CFAbsoluteTimeGetCurrent() - cachedAt < 0.25) return cached;
   }
   SEL selector = NSSelectorFromString(@"interfaceOrientation");
   if (![springBoard respondsToSelector:selector]) return 0;
@@ -615,6 +645,9 @@ static NSMutableDictionary *IPURSerialize(
   node[@"placeholderValue"] = placeholder ?: (id)NSNull.null;
   node[@"rect"] = IPURRect(snapshot);
   node[@"isEnabled"] = IPURBoolString(snapshot, @"enabled", YES);
+  // The attribute is already requested. Preserve unknown instead of reporting false.
+  id selected = IPURKVC(snapshot, @"selected");
+  if ([selected isKindOfClass:NSNumber.class]) node[@"isSelected"] = [selected boolValue] ? @"1" : @"0";
   // hasFocus is the focus engine's (tvOS-style) flag; a text field holding the keyboard reports
   // only hasKeyboardFocus (hardware: Settings' search field, iOS 27).
   BOOL focused = [IPURKVC(snapshot, @"hasFocus") boolValue] || [IPURKVC(snapshot, @"hasKeyboardFocus") boolValue];
@@ -741,6 +774,11 @@ static NSMutableDictionary<NSString *, NSNumber *> *IPURAcceptedDepths(void)
     }
     lastError = error ?: lastError;
     NSLog(@"ipu-runner: ax snapshot rejected at depth %ld: %@", (long)depth.integerValue, lastError);
+    // Lower depth cannot repair an absent server or a timed-out request. Repeating
+    // those errors used to occupy the input queue for five consecutive deadlines.
+    NSString *lowerError = lastError.lowercaseString;
+    if ([lowerError containsString:@"timeout"] || [lowerError containsString:@"timed out"] ||
+        [lowerError containsString:@"servernotfound"]) break;
   }
   if (root == nil) {
     return @{IPURTreeOkKey: @NO, IPURTreeErrorKey: lastError};
@@ -840,6 +878,18 @@ static NSMutableDictionary<NSString *, NSNumber *> *IPURAcceptedDepths(void)
     && [pathClass instancesRespondToSelector:NSSelectorFromString(@"liftUpAtOffset:")]
     && ([recordClass instancesRespondToSelector:NSSelectorFromString(@"initWithName:displayID:interfaceOrientation:")]
         || [recordClass instancesRespondToSelector:NSSelectorFromString(@"initWithName:interfaceOrientation:")]);
+}
+
++ (BOOL)textSynthesisAvailable
+{
+  Class recordClass = NSClassFromString(@"XCSynthesizedEventRecord");
+  Class pathClass = NSClassFromString(@"XCPointerEventPath");
+  return recordClass != Nil && pathClass != Nil
+    && [recordClass instancesRespondToSelector:NSSelectorFromString(@"initWithName:")]
+    && [recordClass instancesRespondToSelector:NSSelectorFromString(@"synthesizeWithError:")]
+    && [recordClass instancesRespondToSelector:NSSelectorFromString(@"addPointerEventPath:")]
+    && [pathClass instancesRespondToSelector:NSSelectorFromString(@"initForTextInput")]
+    && [pathClass instancesRespondToSelector:NSSelectorFromString(@"typeText:atOffset:typingSpeed:shouldRedact:")];
 }
 
 /// UIInterfaceOrientation the touch points are given in: the interface orientation on screen, not
@@ -1066,8 +1116,7 @@ static NSString *IPURSynthesize(id record, id path)
     SEL initRecord = NSSelectorFromString(@"initWithName:");
     SEL initPath = NSSelectorFromString(@"initForTextInput");
     SEL typeText = NSSelectorFromString(@"typeText:atOffset:typingSpeed:shouldRedact:");
-    if (recordClass == Nil || pathClass == Nil || ![recordClass instancesRespondToSelector:initRecord]
-        || ![pathClass instancesRespondToSelector:initPath] || ![pathClass instancesRespondToSelector:typeText]) {
+    if (![self textSynthesisAvailable]) {
       return @"private XCTest text synthesis unavailable";
     }
     id record = ((IPURMsgSendInitRecordName)objc_msgSend)([recordClass alloc], initRecord, @"ipu-type");
@@ -1158,7 +1207,7 @@ static NSData *IPURImageData(id image)
   return nil;
 }
 
-static NSData *IPURCaptureViaRequest(id encoding, NSString **error)
+static NSData *IPURCaptureViaRequest(id encoding, long long screenID, NSString **error)
 {
   id dataSource = IPURObject(XCUIDevice.sharedDevice, @"screenDataSource");
   SEL requestSelector = NSSelectorFromString(@"requestScreenshotWithRequest:withReply:");
@@ -1172,7 +1221,6 @@ static NSData *IPURCaptureViaRequest(id encoding, NSString **error)
     if (error) *error = @"screenshot request API unavailable";
     return nil;
   }
-  long long screenID = (long long)IPURMainDisplayID();
   id request = hasOptions
     ? ((id (*)(id, SEL, long long, CGRect, id, unsigned long long))objc_msgSend)(
         [requestClass alloc], initSelector, screenID, CGRectNull, encoding, 0ULL)
@@ -1275,7 +1323,7 @@ static NSData *IPURJPEGTranscode(NSData *input, double scale, double quality, BO
     id encoding = IPURJPEGEncoding(quality);
     if (encoding != nil && !atomic_load(&requestBroken)) {
       NSString *failure = nil;
-      NSData *jpeg = IPURCaptureViaRequest(encoding, &failure);
+      NSData *jpeg = IPURCaptureViaRequest(encoding, (long long)IPURMainDisplayID(), &failure);
       if (jpeg != nil) {
         if (path) *path = @"request";
         return IPURJPEGTranscode(jpeg, scale, quality, NO);
@@ -1355,7 +1403,7 @@ static CGImageRef IPURDecodeScaled(NSData *input, double scale) CF_RETURNS_RETAI
     id encoding = IPURJPEGEncoding(quality);
     if (encoding != nil && !atomic_load(&requestBroken)) {
       NSString *failure = nil;
-      NSData *jpeg = IPURCaptureViaRequest(encoding, &failure);
+      NSData *jpeg = IPURCaptureViaRequest(encoding, (long long)IPURMainDisplayID(), &failure);
       if (jpeg != nil) {
         if (path) *path = @"request";
         return jpeg;
@@ -1390,13 +1438,78 @@ static CGImageRef IPURDecodeScaled(NSData *input, double scale) CF_RETURNS_RETAI
 
 + (nullable NSData *)requestedPNGScreenshotWithError:(NSString *_Nullable *_Nullable)error
 {
+  return [self probePNGForDisplayID:IPURMainDisplayID() error:error];
+}
+
++ (unsigned long long)mainDisplayID { return IPURMainDisplayID(); }
+
++ (nullable NSString *)probeSwipeFromPoint:(CGPoint)start toPoint:(CGPoint)end duration:(double)duration
+                               displayID:(unsigned long long)displayID
+{
   @try {
+    if (!isfinite(duration) || duration < 0.05 || duration > 0.8 ||
+        !isfinite(start.x) || !isfinite(start.y) || !isfinite(end.x) || !isfinite(end.y) ||
+        displayID == 0 || displayID == IPURMainDisplayID() || ![[self screenDisplayIDs] containsObject:@(displayID)]) {
+      return @"secondary display unavailable";
+    }
+    Class recordClass = NSClassFromString(@"XCSynthesizedEventRecord");
+    Class pathClass = NSClassFromString(@"XCPointerEventPath");
+    SEL initializer = NSSelectorFromString(@"initWithName:displayID:interfaceOrientation:");
+    if (![self eventSynthesisAvailable] || ![recordClass instancesRespondToSelector:initializer]) {
+      return @"explicit-display synthesis unavailable";
+    }
+    id record = ((IPURMsgSendInitRecordDisplay)objc_msgSend)([recordClass alloc], initializer,
+      @"shared-display-probe", displayID, 1LL);
+    id path = ((IPURMsgSendInitPath)objc_msgSend)([pathClass alloc],
+      NSSelectorFromString(@"initForTouchAtPoint:offset:"), start, 0.0);
+    if (record == nil || path == nil) return @"explicit-display event could not be built";
+    if (!CGPointEqualToPoint(start, end)) {
+      // Explicit display points, not the physical display's orientation transform.
+      for (NSUInteger i = 1; i <= 12; i++) {
+        double fraction = i / 12.0;
+        CGPoint point = CGPointMake(start.x + (end.x - start.x) * fraction,
+                                    start.y + (end.y - start.y) * fraction);
+        ((IPURMsgSendPathMove)objc_msgSend)(path, NSSelectorFromString(@"moveToPoint:atOffset:"), point, duration * fraction);
+      }
+    }
+    ((IPURMsgSendPathOffset)objc_msgSend)(path, NSSelectorFromString(@"liftUpAtOffset:"), duration);
+    ((IPURMsgSendAddPath)objc_msgSend)(record, NSSelectorFromString(@"addPointerEventPath:"), path);
+    [self invalidateRequestCache];
+    NSError *error = nil;
+    return IPURSynthesizeRecord(record, &error) ? nil : @"shared-display gesture delivery uncertain";
+  } @catch (__unused NSException *exception) {
+    return @"shared-display gesture delivery uncertain";
+  }
+}
+
++ (NSArray<NSNumber *> *)screenDisplayIDs
+{
+  NSMutableArray<NSNumber *> *ids = [NSMutableArray array];
+  @try {
+    for (id screen in XCUIScreen.screens) {
+      SEL selector = NSSelectorFromString(@"displayID");
+      if ([screen respondsToSelector:selector]) {
+        unsigned long long displayID = ((unsigned long long (*)(id, SEL))objc_msgSend)(screen, selector);
+        if (displayID > 0) [ids addObject:@(displayID)];
+      }
+    }
+  } @catch (__unused NSException *exception) {}
+  return ids;
+}
+
++ (nullable NSData *)probePNGForDisplayID:(unsigned long long)displayID error:(NSString *_Nullable *_Nullable)error
+{
+  @try {
+    if (displayID == 0 || displayID > LLONG_MAX) {
+      if (error) *error = @"invalid display ID";
+      return nil;
+    }
     id encoding = IPURImageEncoding(@"public.png", 1.0);
     if (encoding == nil) {
       if (error) *error = @"XCTImageEncoding unavailable";
       return nil;
     }
-    NSData *data = IPURCaptureViaRequest(encoding, error);
+    NSData *data = IPURCaptureViaRequest(encoding, (long long)displayID, error);
     static const uint8_t pngMagic[4] = {0x89, 'P', 'N', 'G'};
     if (data != nil && (data.length < 4 || memcmp(data.bytes, pngMagic, 4) != 0)) {
       if (error) *error = @"screenshot request did not return PNG";
