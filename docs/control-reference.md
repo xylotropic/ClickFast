@@ -48,6 +48,8 @@ Physical taps still work during native automation. The “Automation Running” 
 
 The locked-phone shared-display route is a separate development experiment, disabled by default. Native taps worked in five apps, but Home still used Mirroring's shortcut and Notes required a passcode. Normal MCP control continues to refuse Mirroring. [Evidence and remaining limits](sync-results.md).
 
+Apple's documented touch-disable modes restrict the phone to one app. They do not solve multi-app control, and no supported general XCTest touch lock was found in the examined interfaces. [Primary-source findings](physical-touch-research.md).
+
 The interface keeps three tools. `sprint_observe` accepts `view:"navigation"` for controls only or `view:"reading"` for visible text, and `pixels_only:true` for a screenshot/context without a tree traversal. Tool-schema size is not a task-speed measurement.
 
 Visual navigation reuses accurate OCR only when a newly captured image and its app/geometry exactly match the previous read. Every read still obtains fresh native context. Errors and cancellation clear the cache. [Measured OCR scope and rollback](ocr-reuse.md).
