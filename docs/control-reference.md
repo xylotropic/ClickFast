@@ -50,6 +50,8 @@ The locked-phone shared-display route is a separate development experiment, disa
 
 The interface keeps three tools. `sprint_observe` accepts `view:"navigation"` for controls only or `view:"reading"` for visible text, and `pixels_only:true` for a screenshot/context without a tree traversal. Tool-schema size is not a task-speed measurement.
 
+Visual navigation reuses accurate OCR only when a newly captured image and its app/geometry exactly match the previous read. Every read still obtains fresh native context. Errors and cancellation clear the cache. [Measured OCR scope and rollback](ocr-reuse.md).
+
 Read the screen, choose current refs or unique selectors, then execute a short sequence. Example:
 
 ```json
