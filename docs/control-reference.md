@@ -73,6 +73,8 @@ For `launch` or `home`, `observe:false` checks the foreground bundle without tra
 
 App launch uses CoreDevice by default. If Apple lists the device as unavailable while the signed runner is reachable, set `"launch_backend":"xctest"` in the private `.state/config.json` and restart the MCP server to choose the native runner's launch path instead. The backend is selected before input; a failed or uncertain launch never triggers a second backend. This option does not replace device setup or fix Apple's device listing.
 
+The general and visual-goal benchmark scripts use that same setting and record `launch_backend` in each new report. Historical reports retain their original backend and results. The optional CoreDevice launch-wait experiment refuses a native-launch configuration.
+
 Native snapshots expire after30seconds. A click re-reads the same registered element and rejects changed meaning, moved frames, disabled controls or partial off-screen bounds; it does not silently scroll. Full overlay/hit ownership remains a separate limitation. A missing target can wait locally; multiple matching targets stop. Unknown mutation outcomes stop without replay. A timeout is not evidence that a tap failed. Read the screen and resolve the outcome before continuing. Batch only actions authorized by the current user task. Stop for user takeover, authentication, unexpected sensitive screens, or ambiguous destructive actions.
 
 An example temporary JSON request can also be run with `node src/cli.mjs execute /path/to/request.json`. CLI invocations cannot reuse another process's in-memory refs; use semantic selectors. MCP keeps its current observation in memory.

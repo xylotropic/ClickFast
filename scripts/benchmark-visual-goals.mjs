@@ -6,7 +6,7 @@ import {performance} from 'node:perf_hooks';
 import {createHash} from 'node:crypto';
 import {Runner,Controller} from '../src/driver.mjs';
 import {JevChooser,runLocalGoal} from '../src/jev.mjs';
-import {deviceLauncher} from '../src/device-launch.mjs';
+import {configuredDeviceLauncher} from '../src/device-launch.mjs';
 import {localVision} from '../src/local-vision.mjs';
 import {matchingVisualRows,textMovement} from '../src/visual-evidence.mjs';
 import {root,assertDirectMode,ensureMuted} from '../src/cli.mjs';
@@ -18,11 +18,11 @@ if(!Array.isArray(tasks)||!tasks.length||tasks.length>30||new Set(tasks.map(t=>t
 const config=JSON.parse(await readFile(join(root,'.state/config.json'),'utf8'));
 const token=(await readFile(join(root,'.state/token'),'utf8')).trim(),apiKey=(await readFile(join(root,'.state/jev-token'),'utf8')).trim();
 const runner=new Runner({port:config.port,token}),camera=new Runner({port:config.port,token});
-const ctl=new Controller(runner,{deviceLaunch:deviceLauncher(config.udid)}),vision=await localVision(root);
+const ctl=new Controller(runner,{deviceLaunch:configuredDeviceLauncher(config)}),vision=await localVision(root);
 const id=new Date().toISOString().replace(/[:.]/g,'-')+'-visual-general',directory=join(root,'benchmarks/runs',id),raw=join(root,'benchmarks/private',id);
 await mkdir(directory,{recursive:true});await mkdir(raw,{recursive:true,mode:0o700});
-const report={id,kind:'Live physical-phone visual intents',method:'Each task starts on verified Home. Warm timing includes local OCR, live JEV, guarded native input, and an independent fresh image check. Setup and cleanup remain separately timed. Original silent frames and raw model exchanges remain private. New visual predicates are a different task set; these do not replace AX-readiness results or establish a new Mirroring ratio.',source_sha256:{},runs:[]};
-for(const f of ['src/driver.mjs','src/jev.mjs','src/visual-goal.mjs','src/visual-evidence.mjs','src/local-vision.mjs','src/ocr-worker.mjs','scripts/visual-ocr.swift','scripts/benchmark-visual-goals.mjs',manifest])report.source_sha256[f]=createHash('sha256').update(await readFile(f)).digest('hex');
+const report={id,kind:'Live physical-phone visual intents',launch_backend:config.launch_backend??'coredevice',method:'Each task starts on verified Home. Warm timing includes local OCR, live JEV, guarded native input, and an independent fresh image check. App launches use the configured launch_backend. Setup and cleanup remain separately timed. Original silent frames and raw model exchanges remain private. New visual predicates are a different task set; these do not replace AX-readiness results or establish a new Mirroring ratio.',source_sha256:{},runs:[]};
+for(const f of ['src/driver.mjs','src/device-launch.mjs','src/jev.mjs','src/visual-goal.mjs','src/visual-evidence.mjs','src/local-vision.mjs','src/ocr-worker.mjs','scripts/visual-ocr.swift','scripts/benchmark-visual-goals.mjs',manifest])report.source_sha256[f]=createHash('sha256').update(await readFile(f)).digest('hex');
 const save=()=>writeFile(join(directory,'results.json'),JSON.stringify(report,null,2)+'\n');
 let active,requestIndex=0;
 const chooser=new JevChooser({apiKey,fetchImpl:async(url,args)=>{
