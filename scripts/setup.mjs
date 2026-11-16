@@ -50,6 +50,7 @@ else: d.pop('NSPhotoLibraryAddUsageDescription',None)
 with open(p,'wb') as f: plistlib.dump(d,f,fmt=plistlib.FMT_BINARY)
 `;
  execFileSync('/usr/bin/python3',['-c',patchInfo,join(app,'Info.plist'),args.includes('--enable-media-import')?'1':'0'],{stdio:['ignore','pipe','pipe']});
+ execFileSync('/usr/bin/python3',[join(root,'scripts/apply-app-icon.py'),app],{stdio:['ignore','pipe','pipe']});
  execFileSync('/usr/bin/codesign',['--force','--sign',identity,'--entitlements',entitlements,'--timestamp=none',app],{stdio:['ignore','pipe','pipe']});
  execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',app],{stdio:['ignore','pipe','pipe']});
 }
