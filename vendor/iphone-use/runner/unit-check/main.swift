@@ -1020,5 +1020,59 @@ do {
   check(false, "Unexpected input dispatch test error: \(error)")
 }
 
+// A compound screenshot must not issue context for a different phone state.
+do {
+  let size = CGSize(width: 440, height: 956)
+  func refusal(locked: Bool? = false, pid: Int32 = 42, afterSize: CGSize? = nil,
+               orientation: Int = 1, afterOrientation: Int = 1) -> String? {
+    SprintCaptureAdmission.refusal(lockedAfter: locked, beforePID: 42, afterPID: pid,
+      beforeSize: size, afterSize: afterSize ?? size,
+      beforeOrientation: orientation, afterOrientation: afterOrientation)
+  }
+  check(refusal() == nil, "stable unlocked capture is admitted")
+  check(refusal(locked: true) != nil, "locking during capture discards the image")
+  check(refusal(locked: nil) != nil, "unknown lock state discards the image")
+  check(refusal(pid: 43) != nil, "switching app during capture discards the image")
+  check(refusal(pid: 0) != nil, "an unknown foreground app is refused")
+  check(refusal(orientation: 0) != nil, "unknown initial orientation is refused")
+  check(refusal(afterOrientation: 3) != nil, "a half-turn is refused even at the same dimensions")
+  check(refusal(afterSize: CGSize(width: 956, height: 440)) != nil, "changed geometry is refused")
+  for invalid in [CGSize.zero, CGSize(width: CGFloat.nan, height: 956), CGSize(width: 440, height: CGFloat.infinity)] {
+    check(SprintCaptureAdmission.refusal(lockedAfter: false, beforePID: 42, afterPID: 42,
+      beforeSize: invalid, afterSize: invalid, beforeOrientation: 1, afterOrientation: 1) != nil,
+      "invalid capture geometry is refused")
+  }
+}
+
+do {
+  let size = CGSize(width: 440, height: 956), point = CGPoint(x: 200, y: 900)
+  func refused(id: UInt64 = 3, ids: [UInt64] = [1, 3], snapshot: Bool = true,
+    age: TimeInterval = 1, pid: Bool = true, orientation: Int = 1, at: CGPoint? = nil) -> Bool {
+    SharedDisplayAdmission.refusal(displayID: id, mainDisplayID: 1, activeIDs: ids,
+      sameSnapshot: snapshot, age: age, samePID: pid, orientation: orientation,
+      point: at ?? point, screen: size) != nil
+  }
+  check(!refused(), "a current portrait secondary-display probe admits one point")
+  for id: UInt64 in [0, 1, 4] { check(refused(id: id), "missing and main displays cannot receive a probe tap") }
+  check(refused(ids: [1]), "disconnecting the secondary display refuses input")
+  check(refused(snapshot: false), "a different probe snapshot refuses input")
+  check(refused(pid: false), "a changed foreground process refuses input")
+  for age in [-1.0, 5.0, Double.nan, Double.infinity] { check(refused(age: age), "invalid or expired probe age refuses input") }
+  for orientation in [0, 2, 3, 4] { check(refused(orientation: orientation), "nonportrait probe input is refused") }
+  for point in [CGPoint(x: -1, y: 0), CGPoint(x: 440, y: 10), CGPoint(x: 10, y: 956), CGPoint(x: CGFloat.nan, y: 10)] {
+    check(refused(at: point), "invalid or off-screen probe points are refused")
+  }
+  check(SharedDisplayAdmission.movementRefusal(end: point, duration: 0.25, screen: size) == nil,
+    "a bounded shared-display swipe has a usable end point")
+  for duration in [-1, 0, 0.079, 0.801, Double.nan, Double.infinity] {
+    check(SharedDisplayAdmission.movementRefusal(end: point, duration: duration, screen: size) != nil,
+      "invalid shared-display gesture timing refuses input")
+  }
+  for end in [CGPoint(x: -1, y: 0), CGPoint(x: 440, y: 10), CGPoint(x: 10, y: 956), CGPoint(x: CGFloat.infinity, y: 10)] {
+    check(SharedDisplayAdmission.movementRefusal(end: end, duration: 0.25, screen: size) != nil,
+      "invalid shared-display swipe end point refuses input")
+  }
+}
+
 print(failures == 0 ? "unit check: \(checks) checks passed" : "unit check: \(failures) of \(checks) checks FAILED")
 exit(failures == 0 ? 0 : 1)

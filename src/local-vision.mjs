@@ -9,18 +9,27 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 export class PhoneVision {
  constructor(recognize){this.recognize=recognize;}
  async capture(controller,{signal}={}){
-  const r=controller.runner,first=await controller.observe({pixelsOnly:true,signal});
-  if(await r.call('/wda/locked',undefined,{signal})!==false)throw Error('Phone locked; no visual capture');
-  const image=await r.call('/screenshot?max_side=1200&format=jpeg&quality=0.85',undefined,{signal});
-  if(await r.call('/wda/locked',undefined,{signal})!==false)throw Error('Phone locked during capture; image discarded');
+  try{
+  const r=controller.runner;let first,image;
+  // A capability hint selects the route; every image and context is still fresh.
+  if(controller.current?.visual_capture!==1)first=await controller.observe({pixelsOnly:true,signal});
+  if((first||controller.current)?.visual_capture===1&&typeof controller.capture==='function'){
+   ({observation:first,image}=await controller.capture({signal}));
+  }else{
+   first||=await controller.observe({pixelsOnly:true,signal});
+   if(await r.call('/wda/locked',undefined,{signal})!==false)throw Error('Phone locked; no visual capture');
+   image=await r.call('/screenshot?max_side=1200&format=jpeg&quality=0.85',undefined,{signal});
+   if(await r.call('/wda/locked',undefined,{signal})!==false)throw Error('Phone locked during capture; image discarded');
+  }
   const bytes=Buffer.from(typeof image==='string'?image:image?.data||'','base64');
   if(!bytes.length||bytes.length>16*1024*1024)throw Error('Visual capture is missing or exceeds limit');
   const rows=await this.recognize(bytes,{signal});
   if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid local OCR response');
   const current=await controller.observe({pixelsOnly:true,signal});
-  if(current.app!==first.app||current.width!==first.width||current.height!==first.height)throw Error('App or geometry changed during visual capture; no input sent');
+  if(current.app!==first.app||current.width!==first.width||current.height!==first.height||current.orientation!==first.orientation)throw Error('App or geometry changed during visual capture; no input sent');
   if(![current.width,current.height].every(n=>Number.isFinite(n)&&n>0))throw Error('Visual screen geometry is unavailable');
   return {...current,visual_rows:rows.filter(validVisualRow)};
+  }catch(error){controller.current=null;throw error;}
  }
 }
 

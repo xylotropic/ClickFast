@@ -1,0 +1,432 @@
+{
+  "mode": "baseline",
+  "time": "2026-11-16T06:15:42.957Z",
+  "scope": "Physical iPhone read-only sync; no app task or input speed claim",
+  "runs": [
+    {
+      "kind": "visual_sync",
+      "repeat": 1,
+      "ms": 442.533,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 12.200290999999993,
+          "runner_ms": 8
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.5954590000000053,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 92.345125,
+          "runner_ms": 85
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.9751249999999914,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.12616700000001,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 2,
+      "ms": 229.02637500000003,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 11.270250000000033,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.270125000000007,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 83.20754199999999,
+          "runner_ms": 75
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.1831249999999045,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.952583000000004,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 3,
+      "ms": 232.59924999999998,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 13.271000000000072,
+          "runner_ms": 9
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.5060419999999795,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 81.96362499999998,
+          "runner_ms": 74
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.083750000000009,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.49679100000003,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 4,
+      "ms": 233.21391599999993,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 10.797832999999855,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.3949579999998605,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 85.34399999999982,
+          "runner_ms": 73
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.483165999999983,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.136624999999867,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 5,
+      "ms": 218.29266699999994,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 10.980041999999912,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.645291000000043,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 82.17583300000001,
+          "runner_ms": 75
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.8244999999999436,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.869374999999991,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 6,
+      "ms": 221.0557080000001,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 10.349041999999827,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.532750000000078,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 80.68654100000003,
+          "runner_ms": 73
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.7895410000000993,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.414667000000009,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 7,
+      "ms": 223.5434580000001,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 12.044332999999824,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.194999999999936,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 82.08750000000009,
+          "runner_ms": 75
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.002291000000014,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.748999999999796,
+          "runner_ms": 9
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 8,
+      "ms": 219.24220800000012,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 10.639000000000124,
+          "runner_ms": 7
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.385833000000048,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 81.07274999999981,
+          "runner_ms": 74
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.154041000000234,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.467834000000039,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 9,
+      "ms": 225.71399999999994,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 12.20195799999965,
+          "runner_ms": 8
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.7651660000001357,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 79.72212499999978,
+          "runner_ms": 72
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.064791000000241,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 13.00854100000015,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 10,
+      "ms": 227.94504199999983,
+      "verified": true,
+      "word_rows": 37,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 12.48483299999998,
+          "runner_ms": 8
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.8845420000002377,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 80.81229200000007,
+          "runner_ms": 74
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.8484589999998207,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.757708999999977,
+          "runner_ms": 8
+        }
+      ]
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 1,
+      "ms": 175.77050000000008,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 2,
+      "ms": 179.60199999999986,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 3,
+      "ms": 178.95412499999975,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 4,
+      "ms": 180.05895800000008,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 5,
+      "ms": 175.9246250000001,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 6,
+      "ms": 177.1411250000001,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 7,
+      "ms": 177.48454200000015,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 8,
+      "ms": 178.68312499999956,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 9,
+      "ms": 178.6579580000007,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 10,
+      "ms": 177.95933400000013,
+      "verified": true
+    }
+  ],
+  "native": {
+    "version": "0.2.0",
+    "capabilities": {
+      "eventSynthesis": true,
+      "preciseScroll": true,
+      "sprintProtocol": 1,
+      "axClient": true,
+      "visualCapture": 1
+    }
+  },
+  "audio": {
+    "muted": true,
+    "media_volume": 0,
+    "changed": false
+  },
+  "summary": {
+    "visual_sync": {
+      "count": 10,
+      "median_ms": 226.8295209999999
+    },
+    "status_during_screen_read": {
+      "count": 10,
+      "median_ms": 178.3086460000004
+    }
+  }
+}

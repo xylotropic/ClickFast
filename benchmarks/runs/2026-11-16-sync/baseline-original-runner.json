@@ -1,0 +1,431 @@
+{
+  "mode": "baseline",
+  "time": "2026-11-16T06:05:41.551Z",
+  "scope": "Physical iPhone read-only sync; no app task or input speed claim",
+  "runs": [
+    {
+      "kind": "visual_sync",
+      "repeat": 1,
+      "ms": 505.063042,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 18.286958,
+          "runner_ms": 13
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.000625000000014,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 118.04204200000004,
+          "runner_ms": 111
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.4178750000000377,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 19.277958000000012,
+          "runner_ms": 14
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 2,
+      "ms": 237.01216599999998,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 18.555624999999964,
+          "runner_ms": 10
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 6.759249999999952,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 76.02412500000003,
+          "runner_ms": 68
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.281167000000096,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 16.73154199999999,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 3,
+      "ms": 222.71224999999993,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 16.276665999999977,
+          "runner_ms": 11
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 6.7007919999999785,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 73.90725000000009,
+          "runner_ms": 65
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.0866250000000264,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.508291999999983,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 4,
+      "ms": 200.2600420000001,
+      "verified": true,
+      "word_rows": 21,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 12.71654199999989,
+          "runner_ms": 9
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.019500000000107,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 59.98912500000006,
+          "runner_ms": 53
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.3111249999999472,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 15.014207999999826,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 5,
+      "ms": 212.3834999999999,
+      "verified": true,
+      "word_rows": 22,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 13.97787500000004,
+          "runner_ms": 9
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.646041999999852,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 73.31766700000003,
+          "runner_ms": 66
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.243750000000091,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 15.8118750000001,
+          "runner_ms": 11
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 6,
+      "ms": 212.42987500000004,
+      "verified": true,
+      "word_rows": 22,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 14.751917000000049,
+          "runner_ms": 9
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.393084000000044,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 71.27549999999997,
+          "runner_ms": 64
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.3208750000001146,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.618416999999909,
+          "runner_ms": 9
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 7,
+      "ms": 208.97441700000013,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 15.160249999999905,
+          "runner_ms": 9
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.451415999999881,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 71.09204100000011,
+          "runner_ms": 64
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.372500000000173,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.601499999999987,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 8,
+      "ms": 205.65841599999976,
+      "verified": true,
+      "word_rows": 22,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 14.737208999999893,
+          "runner_ms": 10
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 4.399374999999964,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 70.10891700000002,
+          "runner_ms": 63
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.009791999999834,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 14.569958999999926,
+          "runner_ms": 10
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 9,
+      "ms": 204.54350000000022,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 16.750166000000263,
+          "runner_ms": 12
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.5387919999998303,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 71.4150840000002,
+          "runner_ms": 64
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 2.4471669999998085,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 12.75045799999998,
+          "runner_ms": 9
+        }
+      ]
+    },
+    {
+      "kind": "visual_sync",
+      "repeat": 10,
+      "ms": 215.71779199999992,
+      "verified": true,
+      "word_rows": 23,
+      "requests": [
+        {
+          "path": "/sprint/frame",
+          "ms": 17.85133399999995,
+          "runner_ms": 11
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 5.299582999999984,
+          "runner_ms": null
+        },
+        {
+          "path": "/screenshot?max_side=1200&format=jpeg&quality=0.85",
+          "ms": 64.80695800000012,
+          "runner_ms": 58
+        },
+        {
+          "path": "/wda/locked",
+          "ms": 3.1051669999997102,
+          "runner_ms": null
+        },
+        {
+          "path": "/sprint/frame",
+          "ms": 16.958166999999776,
+          "runner_ms": 12
+        }
+      ]
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 1,
+      "ms": 256.6965839999998,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 2,
+      "ms": 127.13674999999967,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 3,
+      "ms": 146.03437499999973,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 4,
+      "ms": 157.69408299999986,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 5,
+      "ms": 189.5271660000003,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 6,
+      "ms": 151.8502080000003,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 7,
+      "ms": 166.47945800000025,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 8,
+      "ms": 176.82741700000042,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 9,
+      "ms": 168.512291,
+      "verified": true
+    },
+    {
+      "kind": "status_during_screen_read",
+      "repeat": 10,
+      "ms": 190.7390000000005,
+      "verified": true
+    }
+  ],
+  "native": {
+    "version": "0.2.0",
+    "capabilities": {
+      "axClient": true,
+      "eventSynthesis": true,
+      "sprintProtocol": 1,
+      "preciseScroll": true
+    }
+  },
+  "audio": {
+    "muted": true,
+    "media_volume": 0,
+    "changed": false
+  },
+  "summary": {
+    "visual_sync": {
+      "count": 10,
+      "median_ms": 212.40668749999998
+    },
+    "status_during_screen_read": {
+      "count": 10,
+      "median_ms": 167.49587450000013
+    }
+  }
+}

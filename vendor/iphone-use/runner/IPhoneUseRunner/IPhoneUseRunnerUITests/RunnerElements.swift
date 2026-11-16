@@ -141,6 +141,50 @@ enum SprintTargetAdmission {
   }
 }
 
+/// A screenshot cannot authorize coordinates across a lock, app switch or rotation.
+/// Admission for the development-only shared-display gesture experiment. The
+/// ordinary controller never selects a secondary display implicitly.
+enum SharedDisplayAdmission {
+  static func movementRefusal(end: CGPoint, duration: Double, screen: CGSize) -> String? {
+    guard duration.isFinite, duration >= 0.08, duration <= 0.8 else {
+      return "Shared display swipe duration must be 0.08 to 0.8 seconds; no input sent"
+    }
+    guard end.x.isFinite, end.y.isFinite, end.x >= 0, end.y >= 0,
+      end.x < screen.width, end.y < screen.height else {
+      return "End point is outside the shared display; no input sent"
+    }
+    return nil
+  }
+  static func refusal(displayID: UInt64, mainDisplayID: UInt64, activeIDs: [UInt64],
+    sameSnapshot: Bool, age: TimeInterval, samePID: Bool, orientation: Int,
+    point: CGPoint, screen: CGSize) -> String? {
+    guard displayID > 0, mainDisplayID > 0, displayID != mainDisplayID,
+      activeIDs.contains(displayID) else { return "Shared display is no longer active; no input sent" }
+    guard sameSnapshot, age.isFinite, age >= 0, age < 5, samePID else {
+      return "Shared display context changed or expired; no input sent"
+    }
+    guard orientation == 1 else { return "Shared display probe supports portrait only; no input sent" }
+    guard point.x.isFinite, point.y.isFinite, screen.width.isFinite, screen.height.isFinite,
+      screen.width > 0, screen.height > 0, point.x >= 0, point.y >= 0,
+      point.x < screen.width, point.y < screen.height else { return "Point is outside the shared display; no input sent" }
+    return nil
+  }
+}
+
+enum SprintCaptureAdmission {
+  static func refusal(lockedAfter: Bool?, beforePID: Int32, afterPID: Int32,
+    beforeSize: CGSize, afterSize: CGSize, beforeOrientation: Int, afterOrientation: Int) -> String? {
+    guard lockedAfter == false else { return "Phone locked during capture; image discarded" }
+    guard beforePID > 0, beforePID == afterPID else { return "App changed during capture; image discarded" }
+    guard (1...4).contains(beforeOrientation), beforeOrientation == afterOrientation,
+      beforeSize == afterSize,
+      [afterSize.width, afterSize.height].allSatisfy({ $0.isFinite && $0 > 0 }) else {
+      return "Geometry changed during capture; image discarded"
+    }
+    return nil
+  }
+}
+
 enum RunnerElementTypes {
   static let names: [String] = (0...82).map { IPURBridge.elementTypeName($0) }
   static let indexByName: [String: Int] = Dictionary(uniqueKeysWithValues: names.enumerated().map { ($1, $0) })

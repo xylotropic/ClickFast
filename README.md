@@ -30,13 +30,14 @@ We ran twenty tasks across folders and fourteen apps on a real iPhone. ClickFast
 
 This compares the two complete workflows, including decisions and result checks. ClickFast delegates short tasks locally to JEV; Mirroring uses the coding agent between actions. App state and gesture paths differ, so these numbers do not isolate transport speed. Books, TikTok and X still exposed failures. [See every outcome and the method](benchmarks/runs/2026-11-12-general-v10-vs-mirroring/comparison.md).
 
-ClickFast sets media volume to zero before control. Apple still shows its system “Automation Running” screen during XCTest control.
+ClickFast sets media volume to zero before control. Apple’s “Automation Running” notice does **not** block physical taps. Touch blocking across apps is still unfinished.
 
 ## Docs
 
 - [Setup, commands, and current limits](docs/control-reference.md)
 - [General phone tests and remaining failures](docs/control-development.md)
 - [Latency research and measured experiments](docs/latency-research.md)
+- [November 16 sync fixes and locked-phone experiments](docs/sync-results.md)
 - [iPhone compatibility](docs/compatibility.md)
 - [Earlier phone test results](docs/operator-performance.md)
 - [Wireless control](docs/wireless.md)

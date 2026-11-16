@@ -224,7 +224,7 @@ test('queued MCP cancellation is honored before the second task can dispatch',as
  const hold=new Promise(resolve=>{release=resolve;});const messages=[];
  output.on('data',data=>messages.push(...data.toString().trim().split('\n').map(JSON.parse)));
  const controller={runner:{call:async()=>({media_volume:0}),close(){}},execute:async()=>{calls++;await hold;return {ok:true,completed:[],timings:[],observation:null};}};
- await serve(controller,input,output);
+ await serve(controller,input,output,{assertControlMode:()=>{}});
  for(const id of [1,2])input.write(JSON.stringify({jsonrpc:'2.0',id,method:'tools/call',params:{name:'sprint_execute',arguments:{steps:[{op:'home'}]}}})+'\n');
  await new Promise(r=>setTimeout(r,5));
  input.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/cancelled',params:{requestId:2}})+'\n');

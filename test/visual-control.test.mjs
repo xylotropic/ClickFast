@@ -2,10 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runLocalGoal,JevChooser} from '../src/jev.mjs';
 import {PhoneVision} from '../src/local-vision.mjs';
+import {Controller} from '../src/driver.mjs';
 const row=(text='Next',y=.5)=>({text,confidence:.99,x:.2,y,width:.2,height:.04});
 const frame=(visual_rows=[row()],n=1)=>({app:'test.app',snapshot:'s'+n,mode:'pixels',width:400,height:800,elements:[],visual_rows});
 const opts={external_ui_opt_in:true,goal:'Open the editor',apps:['test.app'],visual_labels:['Next'],until:{app:'test.app',visual:{all:['Editor']}}};
 const decision={choice:'a0',confidence:1,selected_probability:1,available:1};
+test('a capable native runner supplies its image and checked context in one request',async()=>{
+ const paths=[];let recognized=0;
+ const c=new Controller({async call(path){
+  paths.push(path);
+  if(path==='/wda/locked')return false;
+  if(path.startsWith('/screenshot'))return Buffer.from('jpg').toString('base64');
+  return {...frame(),visual_capture:1,orientation:1,...(path==='/sprint/capture'?{image:Buffer.from('jpg').toString('base64')}:{} )};
+ }});
+ c.current={...frame(),visual_capture:1};
+ const result=await new PhoneVision(async()=>{recognized++;return [row()];}).capture(c);
+ assert.equal(recognized,1);assert.equal(result.visual_rows.length,1);
+ assert.deepEqual(paths,['/sprint/capture','/sprint/frame']);
+ assert.ok(!('image' in result));
+});
+
+test('a failed compound capture invalidates context and never retries through the screenshot route',async()=>{
+ const paths=[];const c=new Controller({async call(path){paths.push(path);throw Error('Phone locked during capture');}});
+ c.current={...frame(),visual_capture:1};let recognized=0;
+ await assert.rejects(new PhoneVision(async()=>{recognized++;return [];}).capture(c),/locked/);
+ assert.equal(c.current,null);assert.equal(recognized,0);assert.deepEqual(paths,['/sprint/capture']);
+});
+
+test('visual context is checked again after OCR, including a half-turn orientation change',async()=>{
+ const c=new Controller({async call(path){
+  if(path==='/sprint/capture')return {...frame(),visual_capture:1,orientation:1,image:Buffer.from('jpg').toString('base64')};
+  return {...frame(),visual_capture:1,orientation:3};
+ }});
+ c.current={...frame(),visual_capture:1};
+ await assert.rejects(new PhoneVision(async()=>[row()]).capture(c),/App or geometry changed/);
+});
 function harness(captures){
  let reads=0;const inputs=[];const c={current:null,async execute(steps){inputs.push(steps[0]);return {ok:true,completed:[0]};}};
  return {c,inputs,vision:{async capture(){const next=captures[Math.min(reads,captures.length-1)];reads++;return c.current={...next,snapshot:'s'+reads};}},chooser:{choose:async()=>decision}};

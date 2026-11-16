@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { Runner,Controller } from './driver.mjs';
 import {JevChooser,runLocalGoal,wantsVisualGoal} from './jev.mjs';
 import {localVision} from './local-vision.mjs';
-import {deviceLauncher} from './device-launch.mjs';
+import {configuredDeviceLauncher} from './device-launch.mjs';
 export const root=dirname(dirname(fileURLToPath(import.meta.url)));
 export function mirroringRunning(){
   if(process.platform!=='darwin')return false;
@@ -19,8 +19,9 @@ export function assertDirectMode(){
   if(mirroringRunning())throw new Error('Close iPhone Mirroring before direct control: it can expose a different AX surface from the physical screen.');
 }
 export async function readStatus(runner,options={}){
-  const status=await runner.call('/status',undefined,options);
-  const locked=await runner.call('/wda/locked',undefined,options);
+  const [status,locked]=await Promise.all([
+    runner.call('/status',undefined,options),runner.call('/wda/locked',undefined,options),
+  ]);
   const mirroring_running=mirroringRunning();
   return {...status,locked,mirroring_running,drivable:status.ready===true&&locked===false&&!mirroring_running};
 }
@@ -67,8 +68,8 @@ async function localChooser(){
  if(!apiKey){try{apiKey=(await readFile(join(root,'.state/jev-token'),'utf8')).trim();}catch(error){if(error.code!=='ENOENT')throw error;}}
  return new JevChooser({apiKey,model:process.env.SPRINT_JEV_MODEL||'jev-latest'});
 }
-export async function serve(controller,input=process.stdin,output=process.stdout){
-  let queue=Promise.resolve();const running=new Map(),cancelled=new Set();let closing=false,sharedVision;
+export async function serve(controller,input=process.stdin,output=process.stdout,{assertControlMode=assertDirectMode}={}){
+  let queue=Promise.resolve(),healthQueue=Promise.resolve();const running=new Map(),cancelled=new Set();let closing=false,sharedVision;
   const getVision=async()=>{if(!sharedVision||sharedVision.closed)sharedVision=await localVision(root);return sharedVision;};
   const send=value=>output.write(JSON.stringify({jsonrpc:'2.0',...value})+'\n');
   const lines=createInterface({input,crlfDelay:Infinity});
@@ -82,7 +83,7 @@ export async function serve(controller,input=process.stdin,output=process.stdout
       return;
     }
     if(request.id===undefined)return;
-    queue=queue.then(async()=>{
+    const handle=async()=>{
       const {id,method,params={}}=request;
       try{
         if(closing||cancelled.delete(id)){send({id,error:{code:-32800,message:'Request cancelled; no input dispatched'}});return;}
@@ -94,7 +95,7 @@ export async function serve(controller,input=process.stdin,output=process.stdout
         let result,content,isError=false;
         if(params.name==='sprint_status')result=await readStatus(controller.runner,{signal:abort.signal});
         else if(params.name==='sprint_observe'){
-          assertDirectMode();
+          assertControlMode();
           if((await ensureMuted(controller.runner,{signal:abort.signal})).changed)controller.current=null;
           if(args.view!==undefined&&!['reading','navigation'].includes(args.view))throw new Error('Invalid observation view');
           result=compact(await controller.observe({signal:abort.signal,pixelsOnly:args.pixels_only===true}),{view:args.view});
@@ -103,7 +104,7 @@ export async function serve(controller,input=process.stdin,output=process.stdout
             if(!data)throw new Error('Screenshot data unavailable');
             content=[{type:'text',text:JSON.stringify(result)},{type:'image',mimeType:data.startsWith('/9j/')?'image/jpeg':'image/png',data}];}
         }else if(params.name==='sprint_execute'){
-          assertDirectMode();
+          assertControlMode();
           if(Boolean(args.steps)===Boolean(args.local_goal))throw new Error('Provide either steps or local_goal');
           const chooser=args.local_goal?await localChooser():null;
           const vision=wantsVisualGoal(args.local_goal)?await getVision():undefined;
@@ -116,20 +117,27 @@ export async function serve(controller,input=process.stdin,output=process.stdout
         send({id,result:{content:content||[{type:'text',text:JSON.stringify(result)}],isError}});
       }catch(error){send({id,result:{isError:true,content:[{type:'text',text:JSON.stringify({error:error.message,outcome:error.outcome||'not_sent'})}]}});}
       finally{running.delete(request.id);}
-    }).catch(error=>console.error(error.message));
+    };
+    const reportError=error=>console.error(error.message);
+    if(request.method==='tools/call'&&request.params?.name==='sprint_status'){
+      healthQueue=healthQueue.then(handle).catch(reportError);
+    }else if(['initialize','ping','tools/list'].includes(request.method)){
+      handle().catch(reportError);
+    }else queue=queue.then(handle).catch(reportError);
   });
-  lines.on('close',()=>{closing=true;for(const abort of running.values())abort.abort();sharedVision?.close();queue.finally(()=>controller.runner.close());});
+  lines.on('close',()=>{closing=true;for(const abort of running.values())abort.abort();sharedVision?.close();Promise.allSettled([queue,healthQueue]).finally(()=>controller.runner.close());});
 }
 async function main(){
   const command=process.argv[2]||'help';
-  if(command==='help'){console.log('node src/cli.mjs status | observe | execute <JSON steps file> | goal <JSON local-goal file> | mcp');return;}
+  if(command==='help'){console.log('node src/cli.mjs status | stop | observe | execute <JSON steps file> | goal <JSON local-goal file> | mcp');return;}
   const config=JSON.parse(await readFile(join(root,'.state/config.json'),'utf8'));
   const token=(await readFile(join(root,'.state/token'),'utf8')).trim();
-  const runner=new Runner({port:config.port,token});const controller=new Controller(runner,{deviceLaunch:deviceLauncher(config.udid)});
+  const runner=new Runner({port:config.port,token});const controller=new Controller(runner,{deviceLaunch:configuredDeviceLauncher(config)});
   if(command==='mcp'){await serve(controller);return;}
   let vision;
   try{
     if(command==='status')console.log(JSON.stringify(await readStatus(runner)));
+    else if(command==='stop'){await runner.call('/shutdown',{});console.log('ClickFast stopped. The automation session is closing.');}
     else if(command==='observe'){assertDirectMode();await ensureMuted(runner);console.log(JSON.stringify(compact(await controller.observe())));}
     else if(command==='execute'||command==='goal'){
       assertDirectMode();

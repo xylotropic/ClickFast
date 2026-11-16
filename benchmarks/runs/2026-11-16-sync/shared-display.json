@@ -1,0 +1,23 @@
+{
+  "scope": "Read-only XCTest display capture while Apple Mirroring is connected",
+  "runs": [
+    {
+      "id": 1,
+      "ms": 404.577792,
+      "bytes": 2234915,
+      "screens": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "ms": 93.70933399999996,
+      "bytes": 126179,
+      "screens": [
+        1,
+        3
+      ]
+    }
+  ]
+}

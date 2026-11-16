@@ -1,5 +1,14 @@
 import {execFile} from 'node:child_process';
 
+// Choose once before dispatch. A failed launch must never trigger another
+// backend: the first launch may already have happened.
+export function configuredDeviceLauncher(config,options={}){
+ const backend=config.launch_backend??'coredevice';
+ if(backend==='xctest')return undefined;
+ if(backend==='coredevice')return deviceLauncher(config.udid,options);
+ throw Error('launch_backend must be coredevice or xctest');
+}
+
 // CoreDevice launches without XCTest's application-idle wait. No shell, retry,
 // terminate-existing flag, or parsed diagnostic text. Controller verifies the UI.
 export function deviceLauncher(udid,{exec=execFile}={}){

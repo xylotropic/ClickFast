@@ -14,9 +14,13 @@ export class Runner {
     if (!Number.isInteger(port) || port<1 || port>65535) throw new Error('Invalid loopback port');
     this.port=port; this.token=token; this.timeout=timeout;
     this.agent=new http.Agent({keepAlive:true,maxSockets:1});
+    // These routes have independent lanes on the phone. Keep state-changing
+    // commands serialized, without queuing health or image reads behind them.
+    this.healthAgent=new http.Agent({keepAlive:true,maxSockets:2});
+    this.captureAgent=new http.Agent({keepAlive:true,maxSockets:1});
     this.trace=[];
   }
-  close(){this.agent.destroy();}
+  close(){this.agent.destroy();this.healthAgent.destroy();this.captureAgent.destroy();}
   async call(path, body, {signal, timeout=this.timeout}={}) {
     signal?.throwIfAborted();
     if(!Number.isFinite(timeout)||timeout<=0)throw new Error('Invalid request deadline');
@@ -24,10 +28,18 @@ export class Runner {
     const method=body===undefined?'GET':'POST';
     const bytes=body===undefined?Buffer.alloc(0):Buffer.from(JSON.stringify(body));
     const started=performance.now();
+    const stop=signal?AbortSignal.any([signal,AbortSignal.timeout(timeout)]):AbortSignal.timeout(timeout);
+    const route=path.split('?')[0];
+    const agent=method!=='GET'?this.agent:['/status','/wda/locked'].includes(route)?this.healthAgent:
+      ['/screenshot','/wda/settle'].includes(route)?this.captureAgent:this.agent;
     return await new Promise((resolve,reject)=>{
-      let dispatched=false;
-      const request=http.request({host:'127.0.0.1',port:this.port,path,method,agent:this.agent,
-        signal:signal?AbortSignal.any([signal,AbortSignal.timeout(timeout)]):AbortSignal.timeout(timeout),
+      let dispatched=false,settled=false,queuedMs;
+      const finish=(fn,value)=>{if(settled)return;settled=true;stop.removeEventListener('abort',abort);fn(value);};
+      const abort=()=>{
+        const error=Object.assign(new Error('Runner request aborted',{cause:stop.reason}),{name:'AbortError',code:'ABORT_ERR'});
+        request.destroy(error);fail(error);
+      };
+      const request=http.request({host:'127.0.0.1',port:this.port,path,method,agent,signal:stop,
         headers:{Authorization:authorization(this.token,method,path,bytes),'Content-Type':'application/json','Content-Length':bytes.length}}, response=>{
         const chunks=[];let length=0;
         response.on('data',chunk=>{length+=chunk.length;if(length>16*1024*1024)response.destroy(new Error('Runner response exceeds limit'));else chunks.push(chunk);});
@@ -35,7 +47,7 @@ export class Runner {
         response.on('end',()=>{
           try {
             const json=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-            const record={path,ms:performance.now()-started,runner_ms:Number(response.headers['x-ipu-ms'])||null,bytes:length,status:response.statusCode};
+            const record={path,ms:performance.now()-started,queue_ms:queuedMs,runner_ms:Number(response.headers['x-ipu-ms'])||null,bytes:length,status:response.statusCode};
             const synthesis=Object.fromEntries(['orientation','build','wait','hold','calls'].filter(k=>response.headers['x-ipu-synth-'+k+(k==='calls'?'':'-ms')]!==undefined).map(k=>[k,Number(response.headers['x-ipu-synth-'+k+(k==='calls'?'':'-ms')])]));
             if(Object.keys(synthesis).length)record.synthesis=synthesis;
             if(response.headers['x-sprint-input-count']!==undefined)record.input_count=Number(response.headers['x-sprint-input-count']);
@@ -45,14 +57,19 @@ export class Runner {
               error.code=json.value?.error||'runner_error';error.status=response.statusCode;
               const delivery=response.headers['x-sprint-delivery'];
               error.outcome=method==='POST'&&['not_sent','applied','unknown'].includes(delivery)?delivery:method==='POST'?'unknown':'read_failed';
-              reject(error);
-            } else resolve(json.value);
+              finish(reject,error);
+            } else finish(resolve,json.value);
           }catch(error){fail(error);}
         });
       });
-      function fail(error){error.outcome=method==='POST'&&dispatched?'unknown':'not_sent';reject(error);}
+      function fail(error){error.outcome=method==='POST'&&dispatched?'unknown':'not_sent';finish(reject,error);}
       request.on('error',fail);
+      request.once('socket',()=>{queuedMs=performance.now()-started;});
       request.on('finish',()=>{dispatched=true;});
+      // A request waiting for an Agent socket can otherwise hold its promise
+      // past the deadline. Reject promptly as well as destroying that request.
+      stop.addEventListener('abort',abort,{once:true});
+      if(stop.aborted){abort();return;}
       request.end(bytes);
     });
   }
@@ -105,6 +122,13 @@ export class Controller {
       if(pixelsOnly||error.message!=='Accessibility is unavailable for this screen; use a pixel observation')throw error;
       return this.adopt({...await this.runner.call('/sprint/frame',undefined,requestOptions),ax_error:error.message});
     }
+  }
+  async capture(options={}) {
+    this.current=null;
+    const result=await this.runner.call('/sprint/capture',undefined,options);
+    const {image,...observation}=result||{};
+    if(typeof image!=='string'||!image.length||observation.mode!=='pixels'||observation.visual_capture!==1)throw Error('Runner returned an invalid visual capture');
+    return {image,observation:this.adopt(observation)};
   }
   async wait(expect,{signal,timeout=5000,pixelsOnly=false}={}) {
     if(!expect||(!expect.app&&!expect.selector&&!expect.absent))throw new Error('Wait requires app or selector');

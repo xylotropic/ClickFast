@@ -1,0 +1,28 @@
+{
+  "id": 1794812073955,
+  "scope": "Development shared-display input; receipt alone is not task completion",
+  "input": {
+    "action": "home_key"
+  },
+  "audio": {
+    "muted": true,
+    "device": 111
+  },
+  "before_app": "com.apple.mobiletimer",
+  "audio_before_input": {
+    "muted": true,
+    "device": 111
+  },
+  "receipt": {
+    "display_id": 3,
+    "outcome": "applied"
+  },
+  "input_ms": 424.080084,
+  "after_app": "com.apple.mobiletimer",
+  "display_remained_active": true,
+  "audio_after": {
+    "muted": true,
+    "device": 111
+  },
+  "evidence": ".state/shared-tap-evidence/1794812073955"
+}

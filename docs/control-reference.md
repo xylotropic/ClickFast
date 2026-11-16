@@ -44,6 +44,10 @@ Other MCP clients can use the same `node` command and absolute script path. **Co
 | `sprint_observe` | Fresh controls/text, optional screenshot |
 | `sprint_execute` | Run up to 24 newly generated actions/checks |
 
+Physical taps still work during native automation. The “Automation Running” notice is not a touch lock, and ClickFast’s own orb cannot cover another app. A direct test on November 16 confirmed that explicitly enabling XCTest automation mode did not block touches. The runner reports `capabilities.physicalTouchBlocking:false`; callers must not infer exclusive control from `ready:true`. Hold both volume buttons to stop Apple’s automation session, or run `node src/cli.mjs stop` from the Mac. Stopping closes the runner; setup must launch it again before further control.
+
+The locked-phone shared-display route is a separate development experiment, disabled by default. Native taps worked in five apps, but Home still used Mirroring's shortcut and Notes required a passcode. Normal MCP control continues to refuse Mirroring. [Evidence and remaining limits](sync-results.md).
+
 The interface keeps three tools. `sprint_observe` accepts `view:"navigation"` for controls only or `view:"reading"` for visible text, and `pixels_only:true` for a screenshot/context without a tree traversal. Tool-schema size is not a task-speed measurement.
 
 Read the screen, choose current refs or unique selectors, then execute a short sequence. Example:
@@ -62,6 +66,8 @@ This is an example request, not a stored workflow. A click can use `selector:{"k
 Use `swipe` for a flick. Use `scroll` with `x1`, `y1`, `x2`, `y2` for a 470 ms drag that slows before release, reducing the extra distance from momentum. The controller checks the current snapshot and screen bounds. This is a gesture delivery receipt; verify that the requested content moved afterward. `scroll` has fixed timing; use `swipe` for custom timing.
 
 For `launch` or `home`, `observe:false` checks the foreground bundle without traversing all controls. This proves which app is in front, not that its content has loaded. A selector or absence predicate still needs AX; the next element action reads a fresh tree. Pixel observations and incomplete trees cannot prove a control is absent.
+
+App launch uses CoreDevice by default. If Apple lists the device as unavailable while the signed runner is reachable, set `"launch_backend":"xctest"` in the private `.state/config.json` and restart the MCP server to choose the native runner's launch path instead. The backend is selected before input; a failed or uncertain launch never triggers a second backend. This option does not replace device setup or fix Apple's device listing.
 
 Native snapshots expire after30seconds. A click re-reads the same registered element and rejects changed meaning, moved frames, disabled controls or partial off-screen bounds; it does not silently scroll. Full overlay/hit ownership remains a separate limitation. A missing target can wait locally; multiple matching targets stop. Unknown mutation outcomes stop without replay. A timeout is not evidence that a tap failed. Read the screen and resolve the outcome before continuing. Batch only actions authorized by the current user task. Stop for user takeover, authentication, unexpected sensitive screens, or ambiguous destructive actions.
 

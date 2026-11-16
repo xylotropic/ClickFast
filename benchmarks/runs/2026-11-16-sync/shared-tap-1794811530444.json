@@ -1,0 +1,19 @@
+{
+  "id": 1794811530444,
+  "scope": "One explicit secondary-display tap; receipt is not task completion. No general control claim",
+  "audio": {
+    "muted": true,
+    "device": 111
+  },
+  "receipt": {
+    "outcome": "applied",
+    "display_id": 3
+  },
+  "input_ms": 280.19883400000003,
+  "display_remained_active": true,
+  "after_app": "com.apple.mobiletimer",
+  "audio_after": {
+    "muted": true,
+    "device": 111
+  }
+}

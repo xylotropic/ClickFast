@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deviceLauncher} from '../src/device-launch.mjs';
+import {deviceLauncher,configuredDeviceLauncher} from '../src/device-launch.mjs';
+import {Controller} from '../src/driver.mjs';
+
+test('an explicit native launch backend does not attempt CoreDevice and verifies the app',async()=>{
+ const calls=[];
+ const c=new Controller({call:async(path,body)=>{
+  calls.push({path,body});
+  return {snapshot:'now',app:'test.target',width:440,height:956,elements:[]};
+ }},{deviceLaunch:configuredDeviceLauncher({launch_backend:'xctest'},{exec:()=>{throw Error('CoreDevice must not run');}})});
+ const result=await c.execute([{op:'launch',bundle:'test.target',observe:false}]);
+ assert.equal(result.ok,true);
+ assert.equal(calls[0].path,'/sprint/act');assert.equal(calls[0].body.path,'/launch');
+ assert.equal(calls.filter(x=>x.path==='/sprint/act').length,1);
+});
+test('launch backend selection preserves CoreDevice by default and rejects unknown names',()=>{
+ const config={udid:'00008140-001259EA217B001C'};
+ assert.equal(typeof configuredDeviceLauncher(config),'function');
+ assert.throws(()=>configuredDeviceLauncher({...config,launch_backend:'auto'}),/launch_backend/);
+});
 
 test('CoreDevice launch uses an explicit device and bundle without shell or termination',async()=>{
  let sent;
